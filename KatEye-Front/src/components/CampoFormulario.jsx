@@ -17,45 +17,53 @@
    - ayuda:       contenido extra bajo el control (p. ej. un contador de caracteres)
    - ...resto:    cualquier otro atributo (maxLength, autoComplete, placeholder, rows) */
 function CampoFormulario({
+  id,
+  nombre,
+  etiqueta,
+  valor,
+  error,
+  onChange,
+  onBlur,
+  tipo = "text",
+  clase = "mb-3",
+  ayuda,
+  children,
+  ...resto
+}) {
+  const idError = `error-${id}`;
+
+  // Atributos comunes a <input> y <textarea>
+  const propiedades = {
     id,
-    nombre,
-    etiqueta,
-    valor,
-    error,
+    name: nombre,
+    className: `${tipo === "select" ? "form-select" : "form-control"} ${error ? "is-invalid" : ""}`,
+    value: valor,
     onChange,
     onBlur,
-    tipo = "text",
-    clase = "mb-3",
-    ayuda,
-    children,
-    ...resto
-}) {
-    const idError = `error-${id}`;
+    "aria-invalid": Boolean(error),
+    "aria-describedby": error ? idError : undefined,
+    ...resto,
+  };
 
-    // Atributos comunes a <input> y <textarea>
-    const propiedades = {
-        id,
-        name: nombre,
-        className: `${tipo === "select" ? "form-select" : "form-control"} ${error ? "is-invalid" : ""}`,
-        value: valor,
-        onChange,
-        onBlur,
-        "aria-invalid": Boolean(error),
-        "aria-describedby": error ? idError : undefined,
-        ...resto,
-    };
-
-    return (
-        <div className={clase}>
-            <label htmlFor={id} className="form-label">{etiqueta}</label>
-            {tipo === "textarea" ? <textarea {...propiedades} />
-                : tipo === "select" ? <select {...propiedades}>{children}</select>
-                : <input type={tipo} {...propiedades} />}
-            {ayuda}
-            {/* Bootstrap muestra .invalid-feedback cuando un control hermano anterior tiene .is-invalid */}
-            <div className="invalid-feedback" id={idError}>{error}</div>
-        </div>
-    );
+  return (
+    <div className={clase}>
+      <label htmlFor={id} className="form-label">
+        {etiqueta}
+      </label>
+      {tipo === "textarea" ? (
+        <textarea {...propiedades} />
+      ) : tipo === "select" ? (
+        <select {...propiedades}>{children}</select>
+      ) : (
+        <input type={tipo} {...propiedades} />
+      )}
+      {ayuda}
+      {/* Bootstrap muestra .invalid-feedback cuando un control hermano anterior tiene .is-invalid */}
+      <div className="invalid-feedback" id={idError}>
+        {error}
+      </div>
+    </div>
+  );
 }
 
 export default CampoFormulario;

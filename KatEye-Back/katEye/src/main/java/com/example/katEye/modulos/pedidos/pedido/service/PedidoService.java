@@ -136,7 +136,7 @@ public class PedidoService {
 
     @Transactional(readOnly = true)
     public List<PedidoResponse> listar() {
-        return pedidoRepository.findAllByOrderByIdDesc().stream()
+        return pedidoRepository.findAllByOrderByCreadoEnDescIdDesc().stream()
                 .map(this::aResponse)
                 .toList();
     }
@@ -144,7 +144,7 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public List<PedidoResponse> listarMios() {
         Long usuarioId = SecurityUtils.usuarioActualIdRequerido();
-        return pedidoRepository.findByUsuarioIdOrderByIdDesc(usuarioId).stream()
+        return pedidoRepository.findByUsuarioIdOrderByCreadoEnDescIdDesc(usuarioId).stream()
                 .map(this::aResponse)
                 .toList();
     }
@@ -356,6 +356,7 @@ public class PedidoService {
         return new PedidoResponse(
                 pedido.getId(),
                 pedido.getNumero(),
+                pedido.getCreadoEn(),
                 pedido.getUsuarioId(),
                 pedido.getTipoEntrega().name(),
                 pedido.getContactoNombre(),

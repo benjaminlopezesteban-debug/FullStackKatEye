@@ -108,4 +108,8 @@ public class Usuario {
     public void cambiarPassword(String passwordHash) {
         this.passwordHash = passwordHash;
     }
+
+    public void desactivar() {
+        this.activo = false;
+    }
 }

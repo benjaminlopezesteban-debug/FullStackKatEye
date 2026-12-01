@@ -1,11 +1,14 @@
 package com.example.katEye.modulos.pedidos.pedido.dto;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+@Schema(description = "Pedido con su estado, totales y datos de contacto")
 public record PedidoResponse(
         Long id,
         String numero,
+        java.time.Instant creadoEn,
         Long usuarioId,
         String tipoEntrega,
         String contactoNombre,

@@ -1,6 +1,6 @@
 # Memoria de desarrollo — Fase X
 
-> Crear este archivo como `mm_devFaseN.md`, donde `N` es el número de fase (0–6), al iniciar o durante la fase, y completarlo hasta cerrarla.
+> Crear este archivo como `mm_devFaseN.md`, donde `N` es el número de fase (0–10), al iniciar o durante la fase, y completarlo hasta cerrarla.
 > Al finalizar la fase, la memoria debe estar cerrada y enlazada desde el registro de ejecución.
 
 | | |

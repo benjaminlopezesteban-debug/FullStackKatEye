@@ -13,15 +13,15 @@ import CarritoProvider from "./context/CarritoProvider.jsx";
 import SesionProvider from "./context/SesionProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
-    <StrictMode>
-        {/* BrowserRouter habilita <Link>, <NavLink> y <Routes> en toda la app */}
-        <BrowserRouter>
-            {/* CarritoProvider: todo lo que esté adentro puede usar useCarrito() */}
-            <SesionProvider>
-                <CarritoProvider>
-                    <App />
-                </CarritoProvider>
-            </SesionProvider>
-        </BrowserRouter>
-    </StrictMode>
+  <StrictMode>
+    {/* BrowserRouter habilita <Link>, <NavLink> y <Routes> en toda la app */}
+    <BrowserRouter>
+      {/* CarritoProvider: todo lo que esté adentro puede usar useCarrito() */}
+      <SesionProvider>
+        <CarritoProvider>
+          <App />
+        </CarritoProvider>
+      </SesionProvider>
+    </BrowserRouter>
+  </StrictMode>,
 );

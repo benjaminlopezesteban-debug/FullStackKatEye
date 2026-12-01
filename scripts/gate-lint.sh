@@ -16,27 +16,13 @@ log "ESLint (frontend)"
   npx eslint "src/**/*.{js,jsx}" "eslint.config.js" "vite.config.js"
 )
 
-log "Prettier (archivos nuevos y de configuración)"
+log "Prettier (todo el código y la configuración del frontend)"
 (
   cd KatEye-Front
-  targets=(
-    package.json vite.config.js eslint.config.js src/test/setup.js
-    src/test/mocks src/test/contract src/test/Productos.test.jsx
-    src/test/DetalleProducto.test.jsx src/test/client.test.js
-    src/test/urlAsset.test.js src/test/Header.test.jsx src/test/Inicio.test.jsx
-    src/test/Blogs.test.jsx src/test/Blog.test.jsx src/test/Registro.test.jsx
-    src/test/SesionProvider.test.jsx src/test/IniciarSesion.test.jsx
-    src/test/Contacto.test.jsx src/test/validaciones.test.js
-    src/test/carrito.test.js src/test/Checkout.test.jsx src/test/PagoFallido.test.jsx
-    src/utils/producto.js
-  )
-  if [ -d src/api ]; then
-    targets+=(src/api)
-  fi
-  npx prettier --check "${targets[@]}"
+  npx prettier --check "src/**/*.{js,jsx,css}" "*.{js,json,html}"
 )
 
-log "Compilación del backend (verificación mínima)"
-mvn -q -DskipTests test-compile -f KatEye-Back/katEye/pom.xml
+log "Compilación y Checkstyle del backend"
+mvn -q -DskipTests test-compile checkstyle:check -f KatEye-Back/katEye/pom.xml
 
 log "gate-lint OK"

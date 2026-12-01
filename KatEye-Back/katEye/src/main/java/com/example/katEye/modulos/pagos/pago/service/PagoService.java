@@ -98,6 +98,13 @@ public class PagoService {
     }
 
     @Transactional(readOnly = true)
+    public List<PagoResponse> listar() {
+        return pagoRepository.findAllByOrderByFechaDescIdDesc().stream()
+                .map(this::aResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public PagoResponse obtener(Long id) {
         TransaccionPago pago = obtenerEntidad(id);
         PedidoPagoResponse pedido = pedidoService.obtenerParaPago(pago.getPedidoId());
@@ -178,6 +185,7 @@ public class PagoService {
                 numeroPedido,
                 pago.getMonto(),
                 pago.getEstado().name(),
+                pago.getFecha(),
                 pago.getCodigoRespuesta(),
                 pago.getMotivo(),
                 pago.getReferenciaExterna());

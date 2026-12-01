@@ -81,6 +81,9 @@ public class Pedido {
     @Column(name = "idempotency_key", length = 64, unique = true)
     private String idempotencyKey;
 
+    @Column(name = "creado_en", nullable = false, updatable = false)
+    private Instant creadoEn;
+
     @Column(name = "expira_en")
     private Instant expiraEn;
 
@@ -123,6 +126,7 @@ public class Pedido {
         this.costoDespacho = costoDespacho;
         this.total = total;
         this.idempotencyKey = idempotencyKey;
+        this.creadoEn = Instant.now();
         this.expiraEn = expiraEn;
     }
 
@@ -213,6 +217,10 @@ public class Pedido {
 
     public String getIdempotencyKey() {
         return idempotencyKey;
+    }
+
+    public Instant getCreadoEn() {
+        return creadoEn;
     }
 
     public Instant getExpiraEn() {

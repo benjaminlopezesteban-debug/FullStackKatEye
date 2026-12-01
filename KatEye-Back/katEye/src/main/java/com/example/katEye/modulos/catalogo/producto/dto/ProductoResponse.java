@@ -1,7 +1,9 @@
 package com.example.katEye.modulos.catalogo.producto.dto;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
 
+@Schema(description = "Producto con precio de oferta, precio final e imagen")
 public record ProductoResponse(
         Long id,
         String codigo,

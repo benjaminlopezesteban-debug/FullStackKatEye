@@ -1,4 +1,5 @@
 package com.example.katEye.modulos.catalogo.producto.dto;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -7,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
+@Schema(description = "Datos para crear o actualizar un producto")
 public record ProductoRequest(
         @NotBlank @Size(min = 3, max = 20) String codigo,
         @NotBlank @Size(max = 100) String nombre,

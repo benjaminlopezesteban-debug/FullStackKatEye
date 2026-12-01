@@ -16,9 +16,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     Optional<Pedido> findByNumeroAndContactoCorreoIgnoreCaseAndUsuarioIdIsNull(
             String numero, String contactoCorreo);
 
-    List<Pedido> findAllByOrderByIdDesc();
+    List<Pedido> findAllByOrderByCreadoEnDescIdDesc();
 
-    List<Pedido> findByUsuarioIdOrderByIdDesc(Long usuarioId);
+    List<Pedido> findByUsuarioIdOrderByCreadoEnDescIdDesc(Long usuarioId);
 
     @Query("SELECT MAX(p.numero) FROM Pedido p WHERE p.numero LIKE CONCAT(:prefijo, '%')")
     Optional<String> ultimoNumeroConPrefijo(@Param("prefijo") String prefijo);

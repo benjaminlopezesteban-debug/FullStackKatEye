@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
 @Table(name = "transaccion_pago")
@@ -40,6 +41,9 @@ public class TransaccionPago {
     @Column(name = "motivo", length = 300)
     private String motivo;
 
+    @Column(name = "fecha", nullable = false, updatable = false)
+    private Instant fecha;
+
     @Column(name = "idempotency_key", length = 64, unique = true)
     private String idempotencyKey;
 
@@ -62,6 +66,7 @@ public class TransaccionPago {
         this.estado = estado;
         this.codigoRespuesta = codigoRespuesta;
         this.motivo = motivo;
+        this.fecha = Instant.now();
         this.idempotencyKey = idempotencyKey;
     }
 
@@ -95,6 +100,10 @@ public class TransaccionPago {
 
     public String getMotivo() {
         return motivo;
+    }
+
+    public Instant getFecha() {
+        return fecha;
     }
 
     public String getIdempotencyKey() {

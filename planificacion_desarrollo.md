@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Proyecto** | KatEye / TiendaKatEye |
-| **Versión** | 2.1 — repositorio unificado, espejos de progreso y memoria por fase |
-| **Fecha** | 2026-11-21 |
+| **Versión** | 2.3 — paneles, roles y seed de vendedor (F7–F10) |
+| **Fecha** | 2026-11-30 |
 | **Estado** | Plan aprobado para ejecución por fases |
 | **Alcance** | Conciliar el frontend React con el backend Spring Boot, integrar el checkout real, unificar frontend, backend y base de datos en `TiendaKatEye` como entorno único de evaluación y documentar cada fase |
 | **Documentos de referencia** | `informe-evaluacion-planificacion.md`, `docs/ARQUITECTURA.md`, anexo de la Evaluación 3, `KatEye-Back/docs/proyecto/ARQUITECTURA_BACKEND.md` |
@@ -71,7 +71,16 @@ Las pruebas del frontend usan **Vitest** como marco general, con jsdom, Testing 
 | **D20** | Al finalizar cada fase debe existir `docs/memoria/mm_devFaseX.md`. Es la memoria del desarrollo: registra en orden los archivos creados o modificados y las acciones relevantes, con una descripción breve de qué hace cada uno. Se completa durante la fase y se cierra al terminarla. |
 | **D21** | Los gates son idempotentes y auditables: `set -euo pipefail`, `cd` a la raíz del repo, verificación del gate anterior con salida 2 y `trap` de limpieza en G5/G6. G6 debe poder ejecutarse dos veces seguidas sin dejar contenedores huérfanos. |
 | **D22** | La calidad es bloqueante: cobertura con umbral que falla, `scripts/gate-lint.sh` obligatorio y contract tests de los endpoints críticos. MSW queda solo en tests, nunca en `src/` de runtime. |
-| **D23** | `Makefile` y hook `pre-push` son parte de la ergonomía: `make gate-0…gate-6`, `gate-lint`, `gate-all`, `sync`, `up`, `down` y `test`; el hook ejecuta lint y el gate de la fase actual. |
+| **D23** | `Makefile` y hook `pre-push` son parte de la ergonomía: `make gate-0…gate-10`, `gate-lint`, `gate-all`, `sync`, `up`, `down` y `test`; el hook ejecuta lint y el gate de la fase actual. |
+| **D24** | Los paneles usan rutas separadas: `/admin` para `ADMINISTRADOR` y `/vendedor` para `VENDEDOR`. El frontend valida el rol para la experiencia; el backend sigue siendo la autoridad de permisos. |
+| **D25** | Ambos paneles comparten un layout simple con sidebar izquierdo y dashboard central, usando Bootstrap y los tokens existentes. |
+| **D26** | Eliminar un usuario significa desactivarlo (`activo=false`), conservando pedidos e historial. No se implementa eliminación física. |
+| **D27** | Los pedidos exponen `creadoEn` y los pagos exponen `fecha`; los paneles pueden ordenar y filtrar por fecha real. |
+| **D28** | La imagen de producto se ingresa como URL; no se implementa subida de archivos en esta iteración. |
+| **D29** | Los filtros de los paneles se resuelven en el cliente y no se agrega paginación en este MVP. |
+| **D30** | El desplegable de roles de usuarios muestra los tres roles: Cliente, Vendedor y Administrador. |
+| **D31** | El administrador no puede cambiar su propio rol ni desactivar su cuenta; tampoco se puede dejar la tienda sin administradores activos. |
+| **D32** | Se agrega `V10__seed_vendedor.sql` con `vendedor@kateye.cl / Vend123!` para probar el panel de vendedor. |
 
 ### Correcciones de auditoría (B1–B8)
 
@@ -157,8 +166,8 @@ TiendaKatEye/                      ← repo unificado y entorno único de evalua
 ├── scripts/                       ← gates, smoke y sincronización de espejos
 ├── docs/
 │   ├── ARQUITECTURA.md            ← árboles ASCII y flujos
-│   ├── fases/                     ← INDICE.md + F0…F6
-│   ├── memoria/                   ← PLANTILLA.md + mm_devFase0…6.md
+│   ├── fases/                     ← INDICE.md + F0…F10
+│   ├── memoria/                   ← PLANTILLA.md + mm_devFase0…10.md
 │   ├── ERS-v2.md
 │   ├── cobertura.md
 │   ├── api-integracion.md
@@ -339,7 +348,7 @@ Reglas:
 |---|---|---|---|
 | Enlaces públicos de frontend y backend | F0 | G0 | Repositorios espejo, remotos y sincronización documentada |
 | Repositorio final unificado con todo el código | F0 | G0 | `FullStackKatEye` con `KatEye-Front/` y `KatEye-Back/` commiteados, no punteros |
-| Historial de cambios en GitHub | F0–F6 | G0–G6 | Historial importado + un commit del usuario por fase en el monorepo y en los espejos |
+| Historial de cambios en GitHub | F0–F10 | G0–G10 | Historial importado + un commit del usuario por fase en el monorepo y en los espejos |
 | Axios en toda comunicación HTTP | F2 | G2 | `src/api/client.js` + ESLint restrictivo |
 | CORS configurado y demostrado | F2 | G2 | `CorsIT`, preflight `curl`, navegador en desarrollo |
 | Catálogo desde el backend | F2–F3 | G2–G3 | Tests MSW y smoke |
@@ -351,6 +360,10 @@ Reglas:
 | Carrito con reglas de negocio | F5 | G5 | Tests de carrito y reconciliación |
 | Checkout real, pago, rechazo y reintento | F5 | G5 | MSW, `docker-compose.rechazo.yml`, smoke |
 | Autocompletado del checkout con sesión | F5 | G5 | Test con `/usuarios/me` |
+| Paneles protegidos por rol | F7 | G7 | `RutaProtegida`, tests de acceso y 403 |
+| Panel de pedidos del vendedor | F8 | G8 | `PedidosVendedor`, fecha de creación y filtros |
+| Gestión de productos del administrador | F9 | G9 | `AdminProductos`, CRUD e imagen por URL |
+| Pagos, usuarios y roles del administrador | F10 | G10 | `GET /pagos`, soft delete, cambio de roles y paneles |
 | Pruebas por fase | F1–F5 | G1–G5 | Suites verdes en cada gate |
 | Documento de cobertura | F1 y F6 | G1, G6 | `coverage/` y `docs/cobertura.md` |
 | Docker con tres contenedores | F6 | G6 | `docker compose up --build` |
@@ -364,8 +377,8 @@ Reglas:
 | MSW fuera del runtime | F3 | G3 | `grep` en `src/` sin tests + contract test |
 | `.env.example` completo y validado | F0 | G0 | Compose y override pasan con copia limpia de `.env.example` |
 | Makefile y hook `pre-push` | F0, F1, F6 | G0, G1, G6 | `make gate-all`; `scripts/install-hooks.sh` |
-| Memoria de desarrollo por fase | F0–F6 | G0–G6 | `docs/memoria/mm_devFaseX.md` con archivos y acciones en orden |
-| Progreso visible en repositorios independientes | F0–F6 | G0–G6 | `scripts/sync-progreso.sh` y commits del usuario en cada espejo |
+| Memoria de desarrollo por fase | F0–F10 | G0–G10 | `docs/memoria/mm_devFaseX.md` con archivos y acciones en orden |
+| Progreso visible en repositorios independientes | F0–F10 | G0–G10 | `scripts/sync-progreso.sh` y commits del usuario en cada espejo |
 
 ---
 
@@ -622,6 +635,94 @@ La plantilla vive en `docs/memoria/PLANTILLA.md`.
 - Commit de fase sugerido: `chore: cierra Docker, documentación y release`.
 - Si se aplican B1, B7 y B8, dividir en commits por bloque.
 
+### F7 — Base de paneles y control de acceso
+
+**Documento:** `docs/fases/F7-base-paneles.md`
+
+**Objetivo:** crear la base compartida de los paneles de administración y vendedor, con rutas protegidas y layout común.
+
+**Tareas**
+- Agregar rutas `/admin` y `/vendedor` con rutas anidadas para sus apartados.
+- Crear `RutaProtegida`, `PanelLayout`, `AccesoDenegado` y `utils/roles.js`.
+- Mostrar el enlace **Panel** en el Header solo para staff.
+- Agregar estilos mínimos y tests de acceso, sidebar y Header.
+- Actualizar `docs/fases/INDICE.md`, `docs/ARQUITECTURA.md`, `docs/ERS-v2.md` y `planificacion_desarrollo.md`.
+- Crear `scripts/gate-7.sh`, actualizar `Makefile` e `install-hooks.sh`.
+- Crear `docs/memoria/mm_devFase7.md`.
+
+**Gate G7**
+- Sin sesión redirige a login; cliente recibe 403; administrador y vendedor acceden a su panel.
+- Sidebar y Header muestran solo lo que corresponde al rol.
+- Lint, tests, cobertura y build en verde.
+- Commit de fase sugerido: `feat: agrega base de paneles y acceso por rol`.
+
+### F8 — Panel Vendedor: Pedidos
+
+**Documento:** `docs/fases/F8-panel-vendedor.md`
+
+**Objetivo:** permitir que el vendedor consulte pedidos con orden y filtros por fecha real.
+
+**Tareas**
+- Agregar `creado_en` a `pedido` con migración `V8__pedido_creado_en.sql` y backfill desde el historial.
+- Exponer `creadoEn` en `PedidoResponse` y ordenar por fecha descendente.
+- Crear `PedidosVendedor` con tabla y filtros por número, fecha, usuario y correo.
+- Agregar endpoints de API, handlers MSW y tests.
+- Regenerar `docs/openapi.yaml` y actualizar `docs/api-integracion.md`.
+- Crear `scripts/gate-8.sh`, actualizar `Makefile` y `docs/memoria/mm_devFase8.md`.
+
+**Gate G8**
+- El vendedor ve los pedidos ordenados y puede filtrarlos.
+- Un cliente no accede a `/vendedor/pedidos`.
+- Tests de backend y frontend, OpenAPI y build en verde.
+- Commit de fase sugerido: `feat: agrega panel de pedidos para vendedor`.
+
+### F9 — Panel Administrador: Productos
+
+**Documento:** `docs/fases/F9-panel-admin-productos.md`
+
+**Objetivo:** permitir que el administrador gestione productos e imágenes por URL desde el panel.
+
+**Tareas**
+- Extender los endpoints de productos con crear, actualizar, eliminar y gestionar imágenes.
+- Crear `AdminProductos` con tabla, filtros por ID/nombre, formulario e imagen con vista previa.
+- Mantener el borrado como soft delete y no exponer la edición de `activo`.
+- Agregar handlers MSW y tests de listado, filtros y CRUD.
+- Crear `scripts/gate-9.sh`, actualizar `Makefile` y `docs/memoria/mm_devFase9.md`.
+
+**Gate G9**
+- El administrador lista, filtra, crea, edita y elimina productos.
+- La imagen por URL se guarda y se muestra.
+- Vendedor y cliente no acceden a `/admin/productos`.
+- Lint, tests, cobertura y build en verde.
+- Commit de fase sugerido: `feat: agrega gestión de productos al panel administrador`.
+
+### F10 — Panel Administrador: Pagos, Usuarios y Roles
+
+**Documento:** `docs/fases/F10-panel-admin-pagos-usuarios.md`
+
+**Objetivo:** permitir que el administrador revise pagos con fecha, gestione usuarios mediante soft delete y cambie roles de usuarios registrados.
+
+**Tareas**
+- Agregar `fecha` a `transaccion_pago` con migración `V9__pago_fecha.sql`.
+- Exponer `fecha` en `PagoResponse` y crear `GET /api/v1/pagos` solo para administradores.
+- Agregar `desactivar()` a `Usuario`, `DELETE /api/v1/usuarios/{id}` y guardas de autoeliminación/último administrador.
+- Extender `asignarRol` con guardas de rol propio y último administrador activo.
+- Actualizar `JwtAuthFilter` para validar usuario activo y usar el rol actual de la base.
+- Crear `AdminPagos` solo lectura y `AdminUsuarios` con búsqueda, filtro, desplegable de roles y soft delete.
+- Agregar `V10__seed_vendedor.sql` con `vendedor@kateye.cl / Vend123!`.
+- Agregar handlers MSW y tests de pagos, usuarios, roles y permisos.
+- Regenerar `docs/openapi.yaml` y actualizar `docs/api-integracion.md`.
+- Crear `scripts/gate-10.sh`, actualizar `Makefile` y `docs/memoria/mm_devFase10.md`.
+
+**Gate G10**
+- El administrador consulta pagos con fecha y sin acciones de escritura.
+- El administrador busca, filtra, cambia rol y desactiva usuarios.
+- El usuario desactivado no puede autenticarse ni reutilizar su token.
+- No se puede cambiar el rol propio ni desactivar la propia cuenta.
+- No se puede dejar la tienda sin administradores activos.
+- Tests de backend y frontend, OpenAPI y build en verde.
+- Commit de fase sugerido: `feat: agrega pagos, usuarios y roles al panel administrador`.
+
 ---
 
 ## 11. Orden de ejecución
@@ -634,6 +735,10 @@ G0 historial importado, secretos y entorno unificado
  → G4 sesión, registro y contacto
  → G5 carrito, checkout real y pagos
  → G6 Docker, documentación y release
+ → G7 base de paneles y control de acceso
+ → G8 panel vendedor: pedidos
+ → G9 panel administrador: productos
+ → G10 panel administrador: pagos, usuarios y roles
 ```
 
 No se avanza de gate si el anterior falla. Las correcciones B1–B8 se distribuyen en F0, F1, F2, F3, F5 y F6; `gate-lint.sh` es transversal y no crea una fase nueva. El usuario commitea al cerrar cada fase o por bloque cuando aplique B1–B8. En cada fase se crea `docs/memoria/mm_devFaseX.md` y se ejecuta `scripts/sync-progreso.sh` para dejar los espejos de progreso listos para el commit del usuario. `TiendaKatEye` es la fuente de verdad; los repositorios independientes no se editan directamente.
@@ -710,7 +815,9 @@ Smoke manual:
 - `.env.example` contiene todas las variables, incluida `KATEYE_PAGO_SIMULADO_RESULTADO=APROBADA`, y ambos compose validan en una copia limpia.
 - `make gate-all` devuelve exit 0 y `gate-6.sh` se ejecuta dos veces sin dejar contenedores huérfanos.
 - `Makefile` y `scripts/install-hooks.sh` están documentados en el README.
-- Los gates están numerados G0–G6 = F0–F6 y cada fase tiene su documento en `docs/fases/`.
+- Los paneles `/admin` y `/vendedor` solo son accesibles para sus roles; un cliente recibe 403.
+- El vendedor consulta pedidos con filtros; el administrador gestiona productos, consulta pagos y desactiva usuarios.
+- Los gates están numerados G0–G10 = F0–F10 y cada fase tiene su documento en `docs/fases/`.
 - Cada fase tiene su `docs/memoria/mm_devFaseX.md` con archivos y acciones en orden.
 - `FullStackKatEye` contiene el código de `KatEye-Front/` y `KatEye-Back/` con su historial, no solo documentación.
 - Los repositorios espejo quedaron actualizados al cierre de cada fase.
@@ -723,7 +830,6 @@ Smoke manual:
 ## 14. Fuera de alcance en esta iteración
 
 - Cookie `httpOnly` para el token (queda documentado como siguiente paso).
-- Panel de administración.
 - Recuperación de contraseña en la interfaz.
 - Carrito server-side.
 - Rutas nuevas del ERS (`/ofertas`, `/categorias`, `/mis-pedidos`, 404 propia), salvo que la pauta vigente las exija.

@@ -41,8 +41,15 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/error",
                                 "/actuator/health",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs.yaml",
+                                "/v3/api-docs/**",
                                 "/api/v1/auth/**",
                                 "/api/v1/recuperacion/**")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/img/**")
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -54,6 +61,8 @@ public class SecurityConfig {
                                 "/api/v1/blogs/**")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/contacto")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/carritos/validar")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/checkout")
                         .permitAll()

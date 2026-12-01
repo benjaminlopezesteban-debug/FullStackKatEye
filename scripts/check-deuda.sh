@@ -6,8 +6,8 @@ cd "$(git rev-parse --show-toplevel)"
 LEDGER="docs/deuda-tecnica.md"
 fase="${1:-${KATEYE_FASE:-}}"
 
-if ! [[ "$fase" =~ ^[0-6]$ ]]; then
-  printf 'Uso: scripts/check-deuda.sh <fase 0-6>\n' >&2
+if ! [[ "$fase" =~ ^[0-9]+$ ]]; then
+  printf 'Uso: scripts/check-deuda.sh <fase 0-10>\n' >&2
   exit 2
 fi
 
@@ -36,7 +36,7 @@ while IFS='|' read -r _ id origen descripcion impacto objetivo estado _; do
   abiertas=$((abiertas + 1))
   objetivo="$(trim "$objetivo")"
 
-  if [[ "$objetivo" =~ ^F([0-6])$ ]]; then
+  if [[ "$objetivo" =~ ^F([0-9]+)$ ]]; then
     objetivo_num="${BASH_REMATCH[1]}"
     if [ "$objetivo_num" -le "$fase" ]; then
       printf 'DEUDA VENCIDA: %s (objetivo F%s, fase actual F%s): %s\n' \

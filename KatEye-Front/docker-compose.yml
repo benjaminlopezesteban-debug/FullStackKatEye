@@ -1,0 +1,18 @@
+# Compose del módulo de frontend.
+# Incluye backend y base de datos para poder ejecutarse de forma independiente:
+#   docker compose -f KatEye-Front/docker-compose.yml up -d --build
+# o incluirse desde el compose raíz (que encadena frontend, backend y db).
+include:
+  - ../KatEye-Back/docker-compose.yml
+
+services:
+  frontend:
+    build: .
+    container_name: kateye-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - kateye-net

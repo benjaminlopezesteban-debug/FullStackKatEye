@@ -6,120 +6,129 @@
 
 /* ---------- 1. DESIGN TOKENS (antes: design-tokens.css) ---------- */
 :root {
-    /* Color Palette: Natural & Elegant - Renovada y Viva */
-    --sage-green: #2E9E66;
-    --dusty-rose: #D9536F;
-    --terracotta: #B97C5B;
-    --off-white: #F8F6F4;
-    --dark-charcoal: #36454F;
-    --soft-gold: #B8860B;
+  /* Color Palette: Natural & Elegant - Renovada y Viva */
+  --sage-green: #2e9e66;
+  --dusty-rose: #d9536f;
+  --terracotta: #b97c5b;
+  --off-white: #f8f6f4;
+  --dark-charcoal: #36454f;
+  --soft-gold: #b8860b;
 
-    /* Typography */
-    --font-family-serif: 'Playfair Display', serif;
-    --font-family-sans-serif: 'Montserrat', sans-serif;
+  /* Typography */
+  --font-family-serif: "Playfair Display", serif;
+  --font-family-sans-serif: "Montserrat", sans-serif;
 
-    /* Bootstrap Variable Overrides */
-    --bs-primary: var(--sage-green);
-    --bs-secondary: var(--dusty-rose);
-    --bs-body-color: var(--dark-charcoal);
-    --bs-body-bg: var(--off-white);
-    --bs-font-sans-serif: var(--font-family-sans-serif);
+  /* Bootstrap Variable Overrides */
+  --bs-primary: var(--sage-green);
+  --bs-secondary: var(--dusty-rose);
+  --bs-body-color: var(--dark-charcoal);
+  --bs-body-bg: var(--off-white);
+  --bs-font-sans-serif: var(--font-family-sans-serif);
 }
 
 body {
-    font-family: var(--bs-font-sans-serif);
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
+  font-family: var(--bs-font-sans-serif);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
 }
 
-h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-family-serif);
-    color: var(--dark-charcoal);
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-family-serif);
+  color: var(--dark-charcoal);
 }
 
 .btn-primary {
-    background-color: var(--bs-primary);
-    border-color: var(--bs-primary);
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
 }
 
-.btn-primary:hover, .btn-primary:focus {
-    background-color: #258555;
-    border-color: #258555;
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #258555;
+  border-color: #258555;
 }
 
 .btn-secondary {
-    background-color: var(--bs-secondary);
-    border-color: var(--bs-secondary);
+  background-color: var(--bs-secondary);
+  border-color: var(--bs-secondary);
 }
 
-.btn-secondary:hover, .btn-secondary:focus {
-    background-color: #C43D59;
-    border-color: #C43D59;
+.btn-secondary:hover,
+.btn-secondary:focus {
+  background-color: #c43d59;
+  border-color: #c43d59;
 }
 
 .btn-outline-primary {
-    color: var(--bs-primary);
-    border-color: var(--bs-primary);
+  color: var(--bs-primary);
+  border-color: var(--bs-primary);
 }
 
-.btn-outline-primary:hover, .btn-outline-primary:active {
-    background-color: var(--bs-primary);
-    border-color: var(--bs-primary);
-    color: #fff;
+.btn-outline-primary:hover,
+.btn-outline-primary:active {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #fff;
 }
 
 .card {
-    background-color: #F8F0E3;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  background-color: #f8f0e3;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
 }
 
-.form-control:focus, .form-select:focus {
-    border-color: var(--sage-green);
-    box-shadow: 0 0 0 0.25rem rgba(46, 158, 102, 0.25);
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sage-green);
+  box-shadow: 0 0 0 0.25rem rgba(46, 158, 102, 0.25);
 }
 
 /* ---------- Header / Navbar ---------- */
 .navbar {
-    background-color: #F5F5F5 !important;
+  background-color: #f5f5f5 !important;
 }
 
 .navbar .navbar-brand {
-    color: #333333 !important;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
+  color: #333333 !important;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
 }
 
 .navbar .navbar-brand img {
-    max-height: 38px;
-    width: auto;
-    object-fit: contain;
+  max-height: 38px;
+  width: auto;
+  object-fit: contain;
 }
 
 .navbar .nav-link {
-    color: #333333 !important;
+  color: #333333 !important;
 }
 
 .navbar .nav-link:hover,
 .navbar .nav-link:focus,
 .navbar .nav-link.active {
-    color: #000000 !important;
+  color: #000000 !important;
 }
 
 .navbar .dropdown-menu {
-    background-color: #F5F5F5;
-    border: 1px solid #e0e0e0;
+  background-color: #f5f5f5;
+  border: 1px solid #e0e0e0;
 }
 
 .navbar .dropdown-item {
-    color: #333333;
+  color: #333333;
 }
 
 .navbar .dropdown-item:hover,
 .navbar .dropdown-item:focus {
-    background-color: #e5e5e5;
-    color: #111111;
+  background-color: #e5e5e5;
+  color: #111111;
 }
 
 /* ---------- Menú "Categorías": flecha animada y apertura con el cursor ---------- */
@@ -127,11 +136,11 @@ h1, h2, h3, h4, h5, h6 {
 /* La flecha (▾) de Bootstrap es el ::after del enlace. Gira hacia arriba
    cuando el menú está abierto, también al abrirlo con clic o con el teclado. */
 .navbar .dropdown-toggle::after {
-    transition: transform 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
 .navbar .dropdown-toggle.show::after {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 
 /* En escritorio con mouse el menú se abre al pasar el cursor.
@@ -141,121 +150,344 @@ h1, h2, h3, h4, h5, h6 {
    - margin-top: 0     → quita el espacio de 2px entre el enlace y el menú; sin eso,
                          al bajar el cursor el menú se cerraría a mitad de camino. */
 @media (min-width: 992px) and (hover: hover) {
-    .navbar .dropdown:hover > .dropdown-menu {
-        display: block;
-        margin-top: 0;
-    }
+  .navbar .dropdown:hover > .dropdown-menu {
+    display: block;
+    margin-top: 0;
+  }
 
-    .navbar .dropdown:hover > .dropdown-toggle::after {
-        transform: rotate(180deg);
-    }
+  .navbar .dropdown:hover > .dropdown-toggle::after {
+    transform: rotate(180deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .navbar .dropdown-toggle::after {
-        transition: none;
-    }
+  .navbar .dropdown-toggle::after {
+    transition: none;
+  }
 }
 
 /* ---------- Hero / Bienvenida Inicio ---------- */
 .hero-bienvenida {
-    background-color: #E4C3A9;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background-color: #e4c3a9;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 /* ---------- Panel de Filtros ---------- */
 .panel-filtros {
-    background-color: #E4C3A9;
-    border-color: rgba(0, 0, 0, 0.08) !important;
-    position: sticky;
-    top: 2rem;
-    z-index: 10;
+  background-color: #e4c3a9;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  position: sticky;
+  top: 2rem;
+  z-index: 10;
 }
 
 /* ---------- Checkboxes y Radios ---------- */
 .form-check-input:checked {
-    background-color: #456B76 !important;
-    border-color: #456B76 !important;
+  background-color: #456b76 !important;
+  border-color: #456b76 !important;
 }
 
 .form-check-input:focus {
-    border-color: #456B76;
-    box-shadow: 0 0 0 0.25rem rgba(69, 107, 118, 0.25);
+  border-color: #456b76;
+  box-shadow: 0 0 0 0.25rem rgba(69, 107, 118, 0.25);
 }
 
 /* ---------- Formularios de Autenticación / Login ---------- */
 .card-auth {
-    background-color: #E4C3A9;
-    border-color: rgba(0, 0, 0, 0.08);
+  background-color: #e4c3a9;
+  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .card-auth .form-control {
-    background-color: #ffffff;
+  background-color: #ffffff;
 }
 
 .card-auth a {
-    color: var(--bs-primary);
-    font-weight: 600;
+  color: var(--bs-primary);
+  font-weight: 600;
 }
 
 /* ---------- Modal de Novedades / Info-box ---------- */
 #infoModal .modal-content {
-    background-color: #E4C3A9;
-    border: 1px solid rgba(0, 0, 0, 0.08);
+  background-color: #e4c3a9;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 #infoModal .modal-header,
 #infoModal .modal-footer {
-    border-color: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.08);
 }
 
 /* ---------- 2. BLOGS Y NOSOTROS (antes: main.css) ---------- */
 
 /* ---------- Blogs ---------- */
-.titulo-central { text-align: center; margin: 2rem 0; }
-.recuadro {
-    display: flex; gap: 1.5rem; align-items: center;
-    max-width: 900px; margin: 0 auto 1.5rem; padding: 1rem;
-    background: #F8F0E3; border-radius: 0.5rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+.titulo-central {
+  text-align: center;
+  margin: 2rem 0;
 }
-.imagen-pequena { flex: 0 0 160px; }
-.imagen-pequena img { width: 100%; height: 120px; object-fit: cover; border-radius: 0.375rem; display: block; }
-.recuadro .contenido h2 { margin-top: 0; }
-.recuadro .contenido h2 a { color: inherit; text-decoration: none; }
-.recuadro .contenido h2 a:hover { color: var(--bs-primary); }
+.recuadro {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto 1.5rem;
+  padding: 1rem;
+  background: #f8f0e3;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+.imagen-pequena {
+  flex: 0 0 160px;
+}
+.imagen-pequena img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+  display: block;
+}
+.recuadro .contenido h2 {
+  margin-top: 0;
+}
+.recuadro .contenido h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.recuadro .contenido h2 a:hover {
+  color: var(--bs-primary);
+}
 
-.flecha-regreso { display: inline-block; margin: 1rem 2rem; font-size: 2rem; text-decoration: none; }
-.noticia { max-width: 800px; margin: 1rem auto 2rem; padding: 0 1rem; }
-.imagen-noticia img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 0.5rem; display: block; }
-.contenido-noticia { background: #F8F0E3; padding: 1.5rem; border-radius: 0.5rem; margin-top: 1rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075); border: 1px solid rgba(0, 0, 0, 0.05); }
-.contenido-noticia h1 { margin-top: 0; }
+.flecha-regreso {
+  display: inline-block;
+  margin: 1rem 2rem;
+  font-size: 2rem;
+  text-decoration: none;
+}
+.noticia {
+  max-width: 800px;
+  margin: 1rem auto 2rem;
+  padding: 0 1rem;
+}
+.imagen-noticia img {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  display: block;
+}
+.contenido-noticia {
+  background: #f8f0e3;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+.contenido-noticia h1 {
+  margin-top: 0;
+}
 
 /* ---------- Nosotros ---------- */
 .description-container {
-    max-width: 800px; margin: 2rem auto; padding: 2rem;
-    background: #fff; border-radius: 0.75rem; box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,.1);
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
 }
-.developer-names { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
-.developer-names span { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); padding: .5rem 1rem; border-radius: 999px; font-weight: 500; }
+.developer-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.developer-names span {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-weight: 500;
+}
 
 /* ---------- 3. AÑADIDOS NUEVOS (no existían en tus CSS) ----------
    Clases que tu HTML/JS ya usa pero que no estaban definidas en ningún
    archivo CSS del proyecto. Bórralas si no las necesitas. */
 
 /* detalleProductos.js: miniaturas de la galería */
-.cursor-pointer { cursor: pointer; }
+.cursor-pointer {
+  cursor: pointer;
+}
 
 /* Botones "✓ Añadido" (index.js, producto.js, detalleProductos.js) */
-.btn.agregado { background-color: #258555; border-color: #258555; color: #fff; }
+.btn.agregado {
+  background-color: #258555;
+  border-color: #258555;
+  color: #fff;
+}
 
 /* Footer (footer.html usaba clases sin estilos) */
-footer { background-color: var(--dark-charcoal); color: #fff; margin-top: 3rem; padding: 2rem 1rem 1rem; }
-.footer-content { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; max-width: 1140px; margin: 0 auto; }
-.footer-main { display: flex; flex-direction: column; gap: 0.25rem; }
-.footer-brand { font-family: var(--font-family-serif); font-size: 1.4rem; }
-.footer-social { display: flex; gap: 1rem; align-items: flex-start; }
-.footer-social a { color: #fff; font-size: 1.25rem; }
-.footer-social a:hover { color: var(--dusty-rose); }
-.copyright { text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.15); font-size: .85rem; }
-.copyright p { margin: 0; }
+footer {
+  background-color: var(--dark-charcoal);
+  color: #fff;
+  margin-top: 3rem;
+  padding: 2rem 1rem 1rem;
+}
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+.footer-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.footer-brand {
+  font-family: var(--font-family-serif);
+  font-size: 1.4rem;
+}
+.footer-social {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.footer-social a {
+  color: #fff;
+  font-size: 1.25rem;
+}
+.footer-social a:hover {
+  color: var(--dusty-rose);
+}
+.copyright {
+  text-align: center;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.85rem;
+}
+.copyright p {
+  margin: 0;
+}
+
+/* ---------- Paneles de administración y vendedor ---------- */
+.panel-shell {
+  min-height: calc(100vh - 4rem);
+}
+
+.panel-sidebar {
+  background-color: #f8f0e3;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 1.5rem 1rem;
+}
+
+.panel-sidebar-header {
+  margin-bottom: 1.5rem;
+  padding: 0 0.5rem;
+}
+
+.panel-sidebar-kicker {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--terracotta);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.panel-nav-link {
+  border-radius: 0.5rem;
+  color: var(--dark-charcoal);
+  font-weight: 500;
+  padding: 0.65rem 0.75rem;
+}
+
+.panel-nav-link:hover,
+.panel-nav-link:focus {
+  background-color: rgba(46, 158, 102, 0.12);
+  color: var(--dark-charcoal);
+}
+
+.panel-nav-link.active {
+  background-color: var(--sage-green);
+  color: #fff;
+}
+
+.panel-content {
+  padding: 2rem;
+}
+
+.panel-placeholder {
+  background-color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  padding: 2rem;
+}
+
+.panel-acceso-denegado {
+  background-color: #f8f0e3;
+}
+
+@media (max-width: 767.98px) {
+  .panel-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .panel-content {
+    padding: 1.25rem;
+  }
+}
+
+/* ---------- Tablas y filtros de los paneles ---------- */
+.panel-filtros-pedidos {
+  background-color: #f8f0e3;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+.panel-tabla {
+  background-color: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.panel-tabla thead {
+  background-color: #e4c3a9;
+}
+
+.panel-tabla th {
+  color: var(--dark-charcoal);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.panel-formulario {
+  background-color: #f8f0e3;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.panel-imagen-preview {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 0.5rem;
+}
+
+.panel-tabla-imagen {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+}

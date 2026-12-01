@@ -4,7 +4,7 @@
 |---|---|
 | **Fase** | F6 |
 | **Gate** | G6 |
-| **Estado** | Planificada |
+| **Estado** | Cerrada |
 | **Documento maestro** | `../../planificacion_desarrollo.md` |
 
 ## 1. Contexto
@@ -150,21 +150,28 @@ Resultado esperado:
 
 ## 6. Registro de ejecución
 
-- **Fecha:**
-- **Autor:**
-- **Comandos ejecutados:**
-- **Resultado:**
-- **Desviaciones:**
+- **Fecha:** 2026-11-23
+- **Autor:** Benjamín López
+- **Comandos ejecutados:** `scripts/gate-6.sh` (dos veces); `make gate-all`; `scripts/gate-lint.sh`; `mvn -q test`; `npm run build`; `npm run test:coverage`; `scripts/generar-cobertura.sh`; `scripts/sync-progreso.sh`.
+- **Resultado:** G6 en verde (`exit 0`) en dos ejecuciones consecutivas y en `make gate-all`, sin contenedores huérfanos. Los tres contenedores levantan con healthcheck; el smoke completo pasa por Nginx (catálogo, imágenes, CORS, contacto, carrito, checkout aprobado y rechazo con reintento); gitleaks sin fugas; OpenAPI validado; cobertura 87.46/70.35/79.76/85.26. Evidencia en `.gates/gate-6.ok`.
+- **Desviaciones:** el primer G6 detectó `401` en `/img/**` y `/api/v1/carritos/validar`; se habilitaron como públicos en `SecurityConfig`. El healthcheck del backend se amplió a `start_period: 120s` y `retries: 18` porque el arranque bajo carga tarda ~143 s. La validación OpenAPI usa un validador local con PyYAML en vez de `schemathesis`/`dredd`.
 - **Memoria:** `docs/memoria/mm_devFase6.md`
 - **Commit sugerido:** `chore: cierra Docker, documentación y release`
-- **Commit realizado:**
+- **Commit realizado:** pendiente (lo realiza el usuario)
 
 ## 7. Pendientes posteriores (fuera de la iteración)
 
 - Cookie `httpOnly` para el token.
 - Resolver DNS dinámico, gzip y caché de assets en Nginx.
-- Panel de administración.
+- Panel de administración y vendedor: fases F7–F10 (planificadas).
 - Recuperación de contraseña en la interfaz.
 - Rutas `/ofertas`, `/categorias` y `/mis-pedidos`, si la pauta las exige.
 - Refresh token y revocación de sesión.
 - Automatizar la sincronización de espejos dentro de un pipeline de CI.
+
+## 8. Ajuste posterior: Swagger interactivo
+
+- Se agregó springdoc 3.2.1 y se documentaron los 80 endpoints de los 20 controllers con `@Tag`, `@Operation`, `@ApiResponses` y `@Schema`.
+- `docs/openapi.yaml` ahora se genera desde la app con `scripts/exportar-openapi.sh` (64 paths, 80 operaciones, 53 esquemas); `scripts/verificar-openapi-drift.sh` detecta diferencias y `gate-6.sh` la ejecuta.
+- Swagger UI queda en `http://localhost:8080/swagger-ui/index.html` (backend de desarrollo) y se desactiva con `SPRINGDOC_ENABLED=false`.
+- Evidencia en `docs/memoria/mm_devFase6.md`, sección "Ajuste posterior: Swagger y documentación de endpoints".

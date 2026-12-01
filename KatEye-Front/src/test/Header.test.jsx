@@ -68,6 +68,48 @@ describe("Header", () => {
         screen.queryByRole("link", { name: "Registrarse" }),
       ).not.toBeInTheDocument();
     });
+
+    it("Sin sesión no muestra el enlace Panel", async () => {
+      renderizarHeader();
+      await esperarCategorias();
+
+      expect(
+        screen.queryByRole("link", { name: "Panel" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("Un cliente no muestra el enlace Panel", async () => {
+      renderizarHeader({ usuario: { nombre: "Ana Pérez", rol: "Cliente" } });
+      await esperarCategorias();
+
+      expect(
+        screen.queryByRole("link", { name: "Panel" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("El administrador ve Panel hacia /admin/productos", async () => {
+      renderizarHeader({
+        usuario: { nombre: "Ana Pérez", rol: "Administrador" },
+      });
+      await esperarCategorias();
+
+      expect(screen.getByRole("link", { name: "Panel" })).toHaveAttribute(
+        "href",
+        "/admin/productos",
+      );
+    });
+
+    it("El vendedor ve Panel hacia /vendedor/pedidos", async () => {
+      renderizarHeader({
+        usuario: { nombre: "Ana Pérez", rol: "Vendedor" },
+      });
+      await esperarCategorias();
+
+      expect(screen.getByRole("link", { name: "Panel" })).toHaveAttribute(
+        "href",
+        "/vendedor/pedidos",
+      );
+    });
   });
 
   describe("Eventos", () => {

@@ -11,45 +11,45 @@ import { urlAsset } from "../api/urlAsset";
    los DTO de blog solo tengan que guardar "Base líquida mate.jpg". */
 
 export const IMG_PLACEHOLDER =
-    "data:image/svg+xml;utf8," +
-    encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">' +
-        '<rect width="100%" height="100%" fill="#eef1f4"/>' +
-        '<text x="50%" y="50%" font-family="Arial" font-size="26" fill="#98a2b3" ' +
-        'text-anchor="middle" dominant-baseline="middle">Sin imagen</text></svg>'
-    );
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">' +
+      '<rect width="100%" height="100%" fill="#eef1f4"/>' +
+      '<text x="50%" y="50%" font-family="Arial" font-size="26" fill="#98a2b3" ' +
+      'text-anchor="middle" dominant-baseline="middle">Sin imagen</text></svg>',
+  );
 
 const modulos = import.meta.glob("../assets/**/*.{jpg,jpeg,png,webp,avif}", {
-    eager: true,
-    query: "?url",
-    import: "default",
+  eager: true,
+  query: "?url",
+  import: "default",
 });
 
 // normalize("NFC") evita fallos con tildes (á, ñ) entre sistemas operativos
 const IMAGENES = Object.fromEntries(
-    Object.entries(modulos).map(([ruta, url]) => [
-        ruta.split("/").pop().normalize("NFC"),
-        url,
-    ])
+  Object.entries(modulos).map(([ruta, url]) => [
+    ruta.split("/").pop().normalize("NFC"),
+    url,
+  ]),
 );
 
 /* "Base líquida mate.jpg" → URL final. Si el archivo no existe, devuelve el placeholder. */
 export function resolverImagen(nombreArchivo) {
-    return IMAGENES[String(nombreArchivo).normalize("NFC")] ?? IMG_PLACEHOLDER;
+  return IMAGENES[String(nombreArchivo).normalize("NFC")] ?? IMG_PLACEHOLDER;
 }
 
 /* Producto del catálogo: usa imagenUrl de la API o el asset local legado. */
 export function resolverImagenProducto(producto) {
-    if (producto?.imagenUrl) {
-        return urlAsset(producto.imagenUrl);
-    }
-    return resolverImagen(producto?.imagenes?.[0]);
+  if (producto?.imagenUrl) {
+    return urlAsset(producto.imagenUrl);
+  }
+  return resolverImagen(producto?.imagenes?.[0]);
 }
 
 /* Línea del carrito: usa imagenUrl de la API o el asset local legado. */
 export function resolverImagenLinea(linea) {
-    if (linea?.imagenUrl) {
-        return urlAsset(linea.imagenUrl);
-    }
-    return resolverImagen(linea?.imagen);
+  if (linea?.imagenUrl) {
+    return urlAsset(linea.imagenUrl);
+  }
+  return resolverImagen(linea?.imagen);
 }

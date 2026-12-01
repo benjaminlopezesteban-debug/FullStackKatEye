@@ -19,6 +19,9 @@ scripts/check-deuda.sh 2
 log "Reconciliando imágenes de producto"
 scripts/check-imagenes.sh
 
+log "Validando docs/openapi.yaml"
+scripts/validar-openapi.sh
+
 log "Ejecutando gate-lint"
 scripts/gate-lint.sh
 

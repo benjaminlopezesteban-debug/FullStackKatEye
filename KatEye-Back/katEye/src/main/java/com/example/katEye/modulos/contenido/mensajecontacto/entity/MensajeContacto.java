@@ -24,7 +24,7 @@ public class MensajeContacto {
     @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
-    @Column(name = "correo", length = 100, nullable = false)
+    @Column(name = "correo", length = 100, nullable = true)
     private String correo;
 
     @Column(name = "comentario", length = 500, nullable = false)

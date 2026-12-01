@@ -21,6 +21,10 @@ Los repositorios `ProyectoWebKatEyes` y `backendProyectoKatEye` se conservan com
 | [`docs/fases/INDICE.md`](docs/fases/INDICE.md) | Índice y plantilla de la documentación por fase |
 | [`docs/memoria/PLANTILLA.md`](docs/memoria/PLANTILLA.md) | Plantilla de la memoria de desarrollo por fase |
 | [`docs/api-integracion.md`](docs/api-integracion.md) | Contrato, matriz de contract tests y CORS |
+| [`docs/openapi.yaml`](docs/openapi.yaml) | Contrato OpenAPI 3.1.0 generado desde la app (validado por `scripts/validar-openapi.sh`) |
+| [`docs/ERS-v2.md`](docs/ERS-v2.md) | Especificación de requisitos de software v2 |
+| [`docs/manual-usuario.md`](docs/manual-usuario.md) | Manual de usuario de la tienda |
+| [`docs/cobertura.md`](docs/cobertura.md) | Cobertura final del frontend |
 | [`informe-evaluacion-planificacion.md`](informe-evaluacion-planificacion.md) | Evaluación del plan anterior |
 
 ## Requisitos
@@ -61,6 +65,7 @@ Los repositorios `ProyectoWebKatEyes` y `backendProyectoKatEye` se conservan com
    CORS_ORIGEN=http://localhost:5173
    KATEYE_PAGO_SIMULADO_RESULTADO=APROBADA
    BACKEND_PORT=8080
+   FRONTEND_PORT=80
    KATEYE_PEDIDO_EXPIRACION_MINUTOS=30
    KATEYE_PEDIDO_ZONA_HORARIA=America/Santiago
    ```
@@ -79,6 +84,8 @@ Los repositorios `ProyectoWebKatEyes` y `backendProyectoKatEye` se conservan com
    - Frontend: <http://localhost>
    - API: <http://localhost/api/v1>
    - Salud del backend: `http://localhost:${BACKEND_PORT:-8080}/actuator/health`
+
+   El frontend espera a que el backend esté sano (`depends_on: backend: condition: service_healthy`); el healthcheck del backend usa `curl` contra `/actuator/health`. Si el puerto 80 está ocupado, define `FRONTEND_PORT` en `.env`.
 
 ## Desarrollo local
 
@@ -99,18 +106,31 @@ make deuda FASE=2  # revisa la deuda técnica vencida para la fase 2
 Convención de gates:
 
 - Cada `make gate-N` delega en `scripts/gate-N.sh`, que verifica el gate anterior y sale con código 2 si falta.
-- `scripts/gate-lint.sh` es transversal y se ejecuta al inicio de `gate-1` y en el hook `pre-push`.
+- `scripts/gate-lint.sh` es transversal y se ejecuta al inicio de `gate-1` y en el hook `pre-push`; ejecuta ESLint, Prettier global y Checkstyle del backend.
 - `scripts/install-hooks.sh` instala `.git/hooks/pre-push`; el hook ejecuta `gate-lint` y el gate de la fase actual (detectada por la rama `fase-N` o por la variable `KATEYE_FASE`; si no se detecta, ejecuta `gate-lint` y avisa).
 
 ```bash
 scripts/install-hooks.sh
 ```
 
+## Swagger UI
+
+El backend expone la documentación interactiva con springdoc:
+
+- **Swagger UI:** <http://localhost:8080/swagger-ui/index.html> (también `/swagger-ui.html`).
+- **Contrato JSON:** <http://localhost:8080/v3/api-docs>.
+- **Contrato YAML versionado:** [`docs/openapi.yaml`](docs/openapi.yaml), generado con `scripts/exportar-openapi.sh`.
+- **Desactivar en despliegues:** define `SPRINGDOC_ENABLED=false` en el entorno del backend.
+- La UI no se publica por Nginx; queda disponible en el backend para desarrollo y pruebas.
+
 ## Comandos útiles
 
 | Comando | Qué hace |
 |---|---|
-| `docker compose up --build -d` | Construye y levanta los tres contenedores |
+| `docker compose up --build -d` | Construye y levanta los tres contenedores (compose raíz encadena los módulos) |
+| `docker compose --env-file .env -f KatEye-DB/docker-compose.yml up -d` | Levanta solo MySQL |
+| `docker compose --env-file .env -f KatEye-Back/docker-compose.yml up -d --build` | Levanta MySQL y backend |
+| `docker compose --env-file .env -f KatEye-Front/docker-compose.yml up -d --build` | Levanta el stack completo |
 | `make up` / `make down` | Atajos de `docker compose` con limpieza de huérfanos |
 | `make gate-all` | Ejecuta todos los gates en orden |
 | `make gate-N` | Ejecuta el gate de la fase N |
@@ -118,13 +138,46 @@ scripts/install-hooks.sh
 | `docker compose logs -f backend` | Sigue los logs del backend |
 | `docker compose down` | Detiene los contenedores |
 | `docker compose down -v` | Detiene y borra el volumen de MySQL |
+| `docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE"'` | Abre la consola MySQL del contenedor |
 | `cd KatEye-Front && npm run dev` | Frontend en desarrollo con Vite (`:5173`) |
 | `cd KatEye-Front && npm run test:run` | Pruebas del frontend con Vitest |
 | `cd KatEye-Front && npm run test:coverage` | Cobertura del frontend |
 | `mvn test -f KatEye-Back/katEye/pom.xml` | Pruebas del backend |
 | `scripts/sync-progreso.sh` | Espeja los cambios en los repositorios independientes |
+| `scripts/smoke-completo.sh` | Smoke de catálogo, contenido, imágenes, contacto, carrito y checkout aprobado |
+| `scripts/smoke-checkout.sh` | Smoke de pago rechazado y reintento |
+| `scripts/smoke-cors.sh` | Verifica el preflight CORS |
+| `scripts/validar-openapi.sh` | Valida `docs/openapi.yaml` |
+| `scripts/exportar-openapi.sh` | Regenera `docs/openapi.yaml` desde la app (`--keep` deja el entorno) |
+| `scripts/verificar-openapi-drift.sh` | Compara el YAML commiteado con el generado por la app |
+| `scripts/check-imagenes.sh` | Verifica la reconciliación de imágenes |
+| `scripts/check-deuda.sh <fase>` | Falla si una deuda abierta ya venció |
 | `git log --oneline -- KatEye-Front` | Historial importado del frontend |
 | `git log --oneline -- KatEye-Back` | Historial importado del backend |
+
+## Verificar datos en la base de datos
+
+El contenedor no publica el puerto 3306 al host. Consulta dentro del contenedor:
+
+```bash
+docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE"'
+```
+
+Consultas de control tras probar el flujo desde el frontend:
+
+```sql
+SELECT id, nombre, correo, region_codigo, comuna_codigo, rol_id, activo FROM usuario ORDER BY id DESC;
+SELECT id, nombre, correo, comentario, estado, creado_en FROM mensaje_contacto ORDER BY id DESC;
+SELECT c.id, c.usuario_id, c.token_anonimo, ci.producto_id, ci.cantidad
+FROM carrito c LEFT JOIN carrito_item ci ON ci.carrito_id = c.id ORDER BY c.id DESC;
+SELECT id, numero, estado, subtotal, ahorro, costo_despacho, total FROM pedido ORDER BY id DESC;
+SELECT * FROM pedido_producto WHERE pedido_id = <ID>;
+SELECT * FROM transaccion_pago WHERE pedido_id = <ID>;
+```
+
+Contrasta con la petición real en DevTools → Network (URL, payload y status). Si la API responde 2xx pero no hay fila, revisa `docker compose logs -f backend`.
+
+Para una GUI, publica temporalmente `3307:3306` en `KatEye-DB/docker-compose.yml` o ejecuta un Adminer efímero en la red `kateye-net`. El detalle está en `KatEye-DB/README.md`.
 
 ## Desarrollo con CORS real
 
@@ -157,6 +210,8 @@ curl -i -X OPTIONS http://localhost:8080/api/v1/productos \
 ```
 
 Debe responder `200` con `Access-Control-Allow-Origin: http://localhost:5173`.
+
+Si prefieres evitar CORS en desarrollo, define `VITE_API_URL=/api/v1` y `VITE_ASSETS_URL=` en `.env.development`: Vite leerá `BACKEND_PORT` con `loadEnv` y proxyará `/api` e `/img` hacia `http://localhost:${BACKEND_PORT}`. El valor por defecto sigue apuntando directo a Spring para ejercitar CORS.
 
 ## Forzar el rechazo de pago
 
@@ -237,7 +292,7 @@ Al cerrar una deuda se cambia su estado a **Resuelta** y se deja la evidencia en
 ```text
 TiendaKatEye/
 ├── Makefile                       # targets gate-0…gate-6, gate-lint, gate-all, sync, up, down, test
-├── docker-compose.yml
+├── docker-compose.yml               # orquestador raíz; incluye los compose por módulo
 ├── docker-compose.rechazo.yml
 ├── .env.example
 ├── README.md
@@ -248,15 +303,27 @@ TiendaKatEye/
 │   ├── gate-lint.sh
 │   ├── install-hooks.sh
 │   ├── sync-progreso.sh
-│   └── smoke-cors.sh
+│   ├── check-deuda.sh
+│   ├── check-imagenes.sh
+│   ├── generar-cobertura.sh
+│   ├── validar-openapi.sh
+│   ├── exportar-openapi.sh
+│   ├── verificar-openapi-drift.sh
+│   ├── smoke-cors.sh
+│   ├── smoke-completo.sh
+│   └── smoke-checkout.sh
 ├── docs/
 │   ├── ARQUITECTURA.md
+│   ├── ERS-v2.md
+│   ├── manual-usuario.md
+│   ├── openapi.yaml
 │   ├── api-integracion.md
+│   ├── cobertura.md
 │   ├── fases/
 │   └── memoria/
-├── KatEye-Front/   # código + historial de ProyectoWebKatEyes
-├── KatEye-Back/    # código + historial de backendProyectoKatEye
-└── KatEye-DB/
+├── KatEye-Front/   # código + historial de ProyectoWebKatEyes (Dockerfile, nginx.conf y docker-compose.yml)
+├── KatEye-Back/    # código + historial de backendProyectoKatEye (Dockerfile, Checkstyle, V1…V7 y docker-compose.yml)
+└── KatEye-DB/      # docker-compose.yml, config/my.cnf y README
 ```
 
 ## Fases

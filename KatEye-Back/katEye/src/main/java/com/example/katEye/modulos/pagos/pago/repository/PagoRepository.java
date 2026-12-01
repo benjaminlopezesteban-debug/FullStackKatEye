@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PagoRepository extends JpaRepository<TransaccionPago, Long> {
 
     List<TransaccionPago> findAllByPedidoIdOrderByIdDesc(Long pedidoId);
+
+    List<TransaccionPago> findAllByOrderByFechaDescIdDesc();
 }

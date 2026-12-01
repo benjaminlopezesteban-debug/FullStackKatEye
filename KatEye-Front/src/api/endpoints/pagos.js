@@ -26,3 +26,8 @@ export async function listarPagos(numero) {
   const { data } = await api.get(`/pagos/pedido/${numero}`);
   return data;
 }
+
+export async function listarPagosAdmin() {
+  const { data } = await api.get("/pagos");
+  return data;
+}

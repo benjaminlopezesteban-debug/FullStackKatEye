@@ -1,4 +1,5 @@
 package com.example.katEye.modulos.contenido.mensajecontacto.dto;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.Email;
@@ -6,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+@Schema(description = "Mensaje de contacto enviado desde el sitio")
 public record MensajeContactoRequest(
         @NotBlank @Size(max = 100) String nombre,
         @Email @Size(max = 100)

@@ -16,7 +16,7 @@ scripts/gate-lint.sh
 fase="${KATEYE_FASE:-}"
 if [ -z "$fase" ]; then
   rama="$(git rev-parse --abbrev-ref HEAD)"
-  if [[ "$rama" =~ ^fase-([0-6])$ ]]; then
+  if [[ "$rama" =~ ^fase-([0-9]+)$ ]]; then
     fase="${BASH_REMATCH[1]}"
   fi
 fi

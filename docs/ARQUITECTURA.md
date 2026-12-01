@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Proyecto** | KatEye / TiendaKatEye |
-| **Versión** | 1.1 |
-| **Fecha** | 2026-11-21 |
+| **Versión** | 1.6 |
+| **Fecha** | 2026-11-30 |
 | **Ámbito** | Repositorio unificado, frontend React, backend Spring Boot y base MySQL |
 | **Documento maestro** | `../planificacion_desarrollo.md` |
 
@@ -49,10 +49,10 @@ Los commits los realiza el usuario al cerrar cada fase; el plan solo sugiere el 
 TiendaKatEye/
 ├── .gitignore                       # .env, target/, node_modules/, dist/, *.zip, .idea/
 ├── .env.example                     # variables obligatorias, sin secretos reales
-├── docker-compose.yml               # db + backend + frontend; red kateye-net
+├── docker-compose.yml               # orquestador raíz: incluye KatEye-Front/docker-compose.yml
 ├── docker-compose.rechazo.yml       # override: KATEYE_PAGO_SIMULADO_RESULTADO=RECHAZADA
 ├── README.md                        # información para el usuario y despliegue
-├── Makefile                         # gate-0…gate-6, gate-lint, gate-all, sync, up, down, test
+├── Makefile                         # gate-0…gate-10 (F7–F10), gate-lint, gate-all, sync, up, down, test
 ├── scripts/
 │   ├── gate-0.sh                    # compose config + gitleaks + builds + historial importado
 │   ├── gate-1.sh                    # lint + vitest + coverage + build
@@ -60,11 +60,23 @@ TiendaKatEye/
 │   ├── gate-3.sh                    # tests catálogo + grep anti-mocks + contract test
 │   ├── gate-4.sh                    # tests sesión/validación/contacto
 │   ├── gate-5.sh                    # tests carrito/checkout/pago (override de rechazo)
-│   ├── gate-6.sh                    # compose up + smoke + gitleaks + docs
-│   ├── gate-lint.sh                 # ESLint + Prettier + linter del backend (transversal)
+│   ├── gate-6.sh                    # compose up + smoke completo + rechazo + gitleaks + docs
+│   ├── gate-7.sh                    # base de paneles y acceso por rol (F7)
+│   ├── gate-8.sh                    # panel de pedidos y creadoEn (F8)
+│   ├── gate-9.sh                    # panel de productos e imágenes (F9)
+│   ├── gate-10.sh                   # pagos, usuarios, roles y seed (F10)
+│   ├── gate-lint.sh                 # ESLint + Prettier + Checkstyle del backend (transversal)
 │   ├── install-hooks.sh             # instala .git/hooks/pre-push
 │   ├── sync-progreso.sh             # espeja KatEye-Front/Back en los repos independientes
-│   └── smoke-cors.sh                # preflight CORS por curl
+│   ├── check-deuda.sh               # falla si una deuda abierta ya venció
+│   ├── check-imagenes.sh            # reconciliación de imágenes de producto
+│   ├── generar-cobertura.sh         # regenera docs/cobertura.md
+│   ├── validar-openapi.sh           # valida docs/openapi.yaml (OpenAPI 3.x)
+│   ├── exportar-openapi.sh          # regenera docs/openapi.yaml desde springdoc
+│   ├── verificar-openapi-drift.sh   # compara YAML commiteado vs. app
+│   ├── smoke-cors.sh                # preflight CORS por curl
+│   ├── smoke-completo.sh            # catálogo, contenido, imágenes, contacto, carrito y checkout aprobado
+│   └── smoke-checkout.sh            # checkout rechazado y reintento
 ├── docs/
 │   ├── ARQUITECTURA.md              # este documento
 │   ├── fases/
@@ -75,28 +87,63 @@ TiendaKatEye/
 │   │   ├── F3-catalogo.md
 │   │   ├── F4-sesion.md
 │   │   ├── F5-checkout.md
-│   │   └── F6-release.md
+│   │   ├── F6-release.md
+│   │   ├── F7-base-paneles.md
+│   │   ├── F8-panel-vendedor.md
+│   │   ├── F9-panel-admin-productos.md
+│   │   └── F10-panel-admin-pagos-usuarios.md
 │   ├── memoria/
 │   │   ├── PLANTILLA.md             # formato de mm_devFaseX.md
-│   │   └── mm_devFase0.md … mm_devFase6.md
+│   │   └── mm_devFase0.md … mm_devFase10.md
 │   ├── ERS-v2.md
+│   ├── openapi.yaml
 │   ├── cobertura.md
 │   ├── api-integracion.md
 │   └── manual-usuario.md
 ├── KatEye-Front/                    # código + historial de ProyectoWebKatEyes
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   ├── docker-compose.yml           # incluye ../KatEye-Back/docker-compose.yml
+│   └── .dockerignore
 ├── KatEye-Back/                     # código + historial de backendProyectoKatEye
+│   ├── katEye/
+│   │   ├── Dockerfile
+│   │   └── config/checkstyle/checkstyle.xml
+│   └── docker-compose.yml           # incluye ../KatEye-DB/docker-compose.yml
 └── KatEye-DB/
     ├── README.md
+    ├── docker-compose.yml           # servicio db con volumen y healthcheck
+    ├── config/
+    │   └── my.cnf                   # charset utf8mb4 y zona horaria UTC
     └── init/                        # opcional; Flyway sigue siendo el dueño del esquema
 ```
 
+### Compose por módulo
+
+Cada servicio declara su propio `docker-compose.yml` y encadena al anterior con `include`:
+
+```text
+docker-compose.yml (raíz)
+└── KatEye-Front/docker-compose.yml
+    └── KatEye-Back/docker-compose.yml
+        └── KatEye-DB/docker-compose.yml
+```
+
+- `docker compose up --build -d` en la raíz levanta los tres contenedores.
+- `docker compose --env-file .env -f KatEye-DB/docker-compose.yml up -d` levanta solo MySQL.
+- `docker compose --env-file .env -f KatEye-Back/docker-compose.yml up -d --build` levanta MySQL y backend.
+- `docker compose --env-file .env -f KatEye-Front/docker-compose.yml up -d --build` levanta el stack completo.
+- El volumen `kateye_mysqldata` tiene nombre explícito (`tiendakateye_kateye_mysqldata`) para compartir datos entre el stack raíz y el módulo de BD.
+- Los compose por módulo no cargan `.env` de la raíz automáticamente: usa `--env-file .env`.
+- No ejecutes a la vez el compose raíz y un módulo por servicio: los `container_name` son fijos.
+
 ### Contenedores
 
-| Contenedor | Build / imagen | Puerto | Responsabilidad |
-|---|---|---|---|
-| `kateye-db` | `mysql:8.4` | solo red interna | Datos, volumen y healthcheck |
-| `kateye-backend` | `./KatEye-Back/katEye` | `${BACKEND_PORT:-8080}` | API Spring Boot, Flyway, JWT |
-| `kateye-frontend` | `./KatEye-Front` | `80:80` | SPA React servida por Nginx y proxy `/api` e `/img` |
+| Contenedor | Compose | Build / imagen | Puerto | Responsabilidad |
+|---|---|---|---|---|
+| `kateye-db` | `KatEye-DB/docker-compose.yml` | `mysql:8.4` | solo red interna | Datos, volumen y healthcheck |
+| `kateye-backend` | `KatEye-Back/docker-compose.yml` | `./katEye` | `${BACKEND_PORT:-8080}` | API Spring Boot, Flyway, JWT y healthcheck con `curl` |
+| `kateye-frontend` | `KatEye-Front/docker-compose.yml` | `.` | `${FRONTEND_PORT:-80}` | SPA React servida por Nginx y proxy `/api` e `/img`; espera `backend` sano |
 
 ### Sincronización de espejos
 
@@ -114,10 +161,12 @@ El script no commitea ni pushea automáticamente. Si un espejo tiene cambios pro
 
 ```text
 KatEye-Front/
-├── Dockerfile                       # build Vite + Nginx
-├── nginx.conf                       # SPA, /api y /img → backend
+├── Dockerfile                       # build Vite (node:22-alpine) + Nginx (1.27-alpine)
+├── .dockerignore                    # excluye node_modules, dist, coverage y .env
+├── nginx.conf                       # SPA, /api y /img → backend, Host y X-Forwarded-*, CSP
+├── .prettierignore                  # excluye node_modules, dist, coverage y package-lock
 ├── package.json                     # scripts test/test:run/test:coverage/build
-├── vite.config.js                   # React + Vitest + loadEnv(BACKEND_PORT)
+├── vite.config.js                   # React + Vitest + loadEnv(BACKEND_PORT) + proxy /api y /img
 ├── .env.development                 # VITE_API_URL=http://localhost:8080/api/v1
 ├── .env.production                  # VITE_API_URL=/api/v1
 ├── .env.example
@@ -131,7 +180,7 @@ KatEye-Front/
     │   ├── errors.js                # normalización de ErrorResponse
     │   ├── urlAsset.js              # VITE_ASSETS_URL + ruta
     │   └── endpoints/
-    │       ├── productos.js
+    │       ├── productos.js         # catálogo + CRUD e imágenes (F9)
     │       ├── categorias.js
     │       ├── blogs.js
     │       ├── regiones.js
@@ -154,10 +203,13 @@ KatEye-Front/
     │   ├── formatearPrecio.js
     │   ├── producto.js              # presentación DTO → vista
     │   ├── imagenes.js              # resolverImagen + placeholder
+    │   ├── roles.js                 # normaliza Administrador/Vendedor (F7)
     │   └── idempotencia.js          # nuevaIdempotencyKey con fallback
     ├── components/
     │   ├── Header.jsx
     │   ├── Footer.jsx
+    │   ├── RutaProtegida.jsx        # sesión + rol + 403 (F7)
+    │   ├── PanelLayout.jsx          # sidebar + <Outlet /> central (F7)
     │   ├── PanelCarrito.jsx
     │   ├── CarritoFlotante.jsx
     │   ├── TarjetaProducto.jsx
@@ -177,7 +229,14 @@ KatEye-Front/
     │   ├── Nosotros.jsx
     │   ├── Contacto.jsx
     │   ├── IniciarSesion.jsx
-    │   └── Registro.jsx
+    │   ├── Registro.jsx
+    │   ├── AccesoDenegado.jsx       # vista 403 (F7)
+    │   ├── admin/
+    │   │   ├── AdminProductos.jsx   # CRUD de productos (F9)
+    │   │   ├── AdminPagos.jsx       # pagos solo lectura (F10)
+    │   │   └── AdminUsuarios.jsx    # usuarios y roles (F10)
+    │   └── vendedor/
+    │       └── PedidosVendedor.jsx  # tabla y filtros de pedidos (F8)
     ├── assets/
     │   ├── Logo.jpg
     │   ├── Tienda.jpg
@@ -191,8 +250,56 @@ KatEye-Front/
         ├── validaciones.test.js
         ├── client.test.js
         ├── checkout.test.jsx
+        ├── roles.test.js
+        ├── RutaProtegida.test.jsx
+        ├── PanelLayout.test.jsx
+        ├── App.test.jsx
+        ├── PedidosVendedor.test.jsx
+        ├── AdminProductos.test.jsx
+        ├── AdminPagos.test.jsx
+        ├── AdminUsuarios.test.jsx
         └── ...
 ```
+
+### Rutas de paneles (F7–F10 implementados)
+
+```text
+/admin                         # solo ADMINISTRADOR
+├── /admin/productos           # F9 implementado: CRUD e imagen por URL
+├── /admin/pagos               # F10 implementado: pagos, solo lectura
+└── /admin/usuarios            # F10 implementado: usuarios, roles y soft delete
+
+/vendedor                      # solo VENDEDOR
+└── /vendedor/pedidos          # F8 implementado: pedidos con filtros y fecha de creación
+```
+
+Componentes y utilidades (F7–F10 implementados):
+
+```text
+src/
+├── components/
+│   ├── RutaProtegida.jsx       # implementado en F7
+│   └── PanelLayout.jsx         # implementado en F7
+├── utils/
+│   └── roles.js                # implementado en F7
+├── views/
+│   ├── AccesoDenegado.jsx      # implementado en F7
+│   ├── admin/
+│   │   ├── AdminProductos.jsx  # implementado en F9
+│   │   ├── AdminPagos.jsx      # implementado en F10
+│   │   └── AdminUsuarios.jsx   # implementado en F10
+│   └── vendedor/
+│       └── PedidosVendedor.jsx # implementado en F8
+└── api/endpoints/
+    ├── pedidos.js              # implementado en F8: listar pedidos
+    ├── pagos.js                # implementado en F10: listar pagos admin
+    └── usuarios.js             # implementado en F10: usuarios y roles
+```
+
+Cambios de backend implementados:
+
+- F8: `pedido.creado_en` y `PedidoResponse.creadoEn`; `GET /pedidos` ordena por fecha descendente.
+- F10: `transaccion_pago.fecha`, `PagoResponse.fecha`, `GET /api/v1/pagos`, `DELETE /api/v1/usuarios/{id}` con soft delete, guardas de rol y validación de usuario activo/rol actual en `JwtAuthFilter`.
 
 ### Flujo de una petición
 
@@ -233,14 +340,17 @@ KatEye-Back/                         # código importado de backendProyectoKatEy
 │       ├── kat-005.jpg
 │       └── kat-014.jpg
 └── katEye/
-    ├── Dockerfile
-    ├── pom.xml
+    ├── Dockerfile                   # build JDK 21 + JRE 21 con curl y HEALTHCHECK
+    ├── .dockerignore
+    ├── config/checkstyle/checkstyle.xml # reglas mínimas del linter del backend
+    ├── pom.xml                       # Spring Boot 4, Flyway, Checkstyle 3.6, springdoc 3.2.1
     └── src/
         ├── main/
         │   ├── java/com/example/katEye/
         │   │   ├── KatEyeApplication.java
         │   │   ├── shared/
         │   │   │   ├── config/CorsConfig.java
+        │   │   │   ├── openapi/OpenApiConfig.java
         │   │   │   ├── security/{SecurityConfig,JwtService,JwtAuthFilter,Rol,SecurityUtils}.java
         │   │   │   ├── idempotency/{IdempotenciaService,ClaveIdempotencia,...}.java
         │   │   │   ├── exception/{GlobalExceptionHandler,ErrorResponse,...}.java
@@ -258,14 +368,18 @@ KatEye-Back/                         # código importado de backendProyectoKatEy
         │   │   └── orquestador/checkout/{controller,dto,service}
         │   └── resources/
         │       ├── application.yml          # secretos por variable de entorno
-        │       ├── db/migration/V1…V6.sql   # no se editan
+        │       ├── db/migration/V1…V10.sql  # no se editan
         │       └── static/                  # sin imágenes de producto
         └── test/java/com/example/katEye/
             ├── KatEyeApplicationTests.java
+            ├── modulos/pedidos/pedido/{entity/PedidoTest,service/PedidoServiceListarTest}.java
+            ├── modulos/pagos/pago/service/PagoServiceListarTest.java
+            ├── modulos/usuarios/usuario/service/UsuarioServiceTest.java
+            ├── shared/security/JwtAuthFilterTest.java
             └── shared/config/CorsIT.java    # nuevo en F2
 ```
 
-### Cambios de backend previstos
+### Cambios de backend (F8 y F10 implementados)
 
 | Cambio | Fase | Motivo |
 |---|---|---|
@@ -277,6 +391,16 @@ KatEye-Back/                         # código importado de backendProyectoKatEy
 | `Idempotency-Key` con `required = true` | F5 | H1: contrato coherente con el comportamiento |
 | Validación de dominios y contraseña 4–10 | F4 | H5: alinear con el curso |
 | Correo de contacto opcional | F4 | H5: alinear con el curso |
+| `MensajeContacto.correo` nullable y migración V7 | F6 | DT-15: `NULL` en vez de cadena vacía |
+| Carga por lotes de ofertas e imágenes en `ProductoService` | F6 | DT-13: elimina el N+1 del catálogo |
+| Checkstyle en `gate-lint` | F6 | DT-04: linter real del backend |
+| `curl` y `HEALTHCHECK` en la imagen del backend | F6 | H14: `depends_on: service_healthy` confiable |
+| `pedido.creado_en` y `PedidoResponse.creadoEn` | F8 | D27: fecha real para ordenar y filtrar pedidos |
+| `transaccion_pago.fecha`, `PagoResponse.fecha` y `GET /pagos` | F10 | D27: pagos con fecha y listado administrativo |
+| `DELETE /usuarios/{id}` con soft delete y guardas | F10 | D26: desactivar sin borrar historial |
+| `PATCH /usuarios/{id}/rol` con guardas de rol propio y último admin | F10 | D30/D31: gestión de roles segura |
+| Rol actual y usuario activo en `JwtAuthFilter` | F10 | Los cambios de rol y desactivación se aplican sin esperar al token |
+| `V10__seed_vendedor.sql` | F10 | Permite probar el panel de vendedor |
 
 ---
 
@@ -285,13 +409,18 @@ KatEye-Back/                         # código importado de backendProyectoKatEy
 ```text
 KatEye-DB/
 ├── README.md                        # dueño del esquema: Flyway
+├── docker-compose.yml               # servicio db, volumen y healthcheck
+├── config/
+│   └── my.cnf                       # charset utf8mb4 y zona horaria UTC
 └── init/                            # opcional: charset o zona horaria
 ```
 
-- El esquema y los datos semilla viven en `KatEye-Back/katEye/src/main/resources/db/migration/V1…V6.sql`.
+- El esquema y los datos semilla viven en `KatEye-Back/katEye/src/main/resources/db/migration/V1…V10.sql`; V9 agrega la fecha de pago y V10 el vendedor de prueba.
 - **No se editan las migraciones aplicadas.** Si hace falta un cambio, se agrega una migración nueva.
 - `spring.jpa.hibernate.ddl-auto=validate`; Flyway es la fuente de verdad.
 - El contenedor de base de datos no publica el puerto 3306 al host.
+- Para consultar datos sin GUI: `docker compose exec db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE"'`.
+- Para inspección con GUI, usa un Adminer efímero en la red `kateye-net` o publica temporalmente `3307:3306` en el módulo de BD.
 
 ---
 
@@ -314,6 +443,21 @@ KatEye-DB/
 
 - El navegador exhibe un CORS real: `Origin: http://localhost:5173`.
 - `CorsIT` y `scripts/smoke-cors.sh` demuestran el preflight sin depender del navegador.
+
+### OpenAPI y Swagger UI
+
+```text
+┌──────────────────────────────┐        GET /v3/api-docs.yaml
+│ springdoc-openapi 3.2.1      │ ◀───────────────────────────── scripts/exportar-openapi.sh
+│ @OpenAPIDefinition           │
+│ @Tag / @Operation / @Schema  │ ─────────────────────────────▶ docs/openapi.yaml
+│ Swagger UI /swagger-ui/**    │
+└──────────────────────────────┘
+```
+
+- La documentación se genera desde el código: `OpenApiConfig` define info, servidores, tags y `bearerAuth`; los controllers usan `@Tag`, `@Operation`, `@ApiResponses`, `@Parameter` y `@SecurityRequirement`; los DTOs usan `@Schema`.
+- Swagger UI queda en `http://localhost:8080/swagger-ui/index.html` y no se publica por Nginx. Se puede desactivar con `SPRINGDOC_ENABLED=false`.
+- `scripts/exportar-openapi.sh` regenera el YAML; `scripts/validar-openapi.sh` lo valida y `scripts/verificar-openapi-drift.sh` detecta diferencias entre el YAML y la app. `gate-6.sh` ejecuta ambas verificaciones.
 
 ### Producción (Docker)
 

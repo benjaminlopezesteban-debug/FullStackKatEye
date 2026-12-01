@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-lint gate-all sync up down test deuda
+.PHONY: gate-0 gate-1 gate-2 gate-3 gate-4 gate-5 gate-6 gate-7 gate-8 gate-9 gate-10 gate-lint gate-all sync up down test deuda
 
 gate-0:
 	@scripts/gate-0.sh
@@ -23,11 +23,23 @@ gate-5:
 gate-6:
 	@scripts/gate-6.sh
 
+gate-7:
+	@scripts/gate-7.sh
+
+gate-8:
+	@scripts/gate-8.sh
+
+gate-9:
+	@scripts/gate-9.sh
+
+gate-10:
+	@scripts/gate-10.sh
+
 gate-lint:
 	@if [ -x scripts/gate-lint.sh ]; then scripts/gate-lint.sh; else echo "gate-lint no implementado todavía (F1)"; exit 1; fi
 
 gate-all:
-	@for n in 0 1 2 3 4 5 6; do \
+	@for n in 0 1 2 3 4 5 6 7 8 9 10; do \
 		echo "==> gate-$$n"; \
 		$(MAKE) --no-print-directory gate-$$n || exit 1; \
 	done

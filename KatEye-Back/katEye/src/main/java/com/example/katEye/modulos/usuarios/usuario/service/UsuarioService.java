@@ -13,6 +13,7 @@ import com.example.katEye.modulos.usuarios.usuario.entity.Usuario;
 import com.example.katEye.modulos.usuarios.usuario.exception.CorreoYaRegistradoException;
 import com.example.katEye.modulos.usuarios.usuario.exception.UsuarioNoEncontradoException;
 import com.example.katEye.modulos.usuarios.usuario.repository.UsuarioRepository;
+import com.example.katEye.shared.exception.ReglaNegocioException;
 import com.example.katEye.shared.security.SecurityUtils;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService {
+
+    private static final String ROL_ADMINISTRADOR = "Administrador";
 
     private final UsuarioRepository usuarioRepository;
     private final RolService rolService;
@@ -102,8 +105,33 @@ public class UsuarioService {
     public UsuarioResponse asignarRol(Long id, Long rolId) {
         Usuario usuario = obtenerEntidad(id);
         RolEntidad rol = rolService.obtenerEntidad(rolId);
+        if (SecurityUtils.usuarioActualId().filter(id::equals).isPresent()) {
+            throw new ReglaNegocioException("No puedes cambiar tu propio rol");
+        }
+        if (usuario.isActivo()
+                && esAdministrador(usuario)
+                && !esAdministrador(rol.getNombre())
+                && usuarioRepository.contarActivosPorRol(ROL_ADMINISTRADOR) <= 1) {
+            throw new ReglaNegocioException(
+                    "No se puede quitar el rol al ultimo administrador activo");
+        }
         usuario.asignarRol(rol);
         return aResponse(usuario);
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        Usuario usuario = obtenerEntidad(id);
+        if (SecurityUtils.usuarioActualId().filter(id::equals).isPresent()) {
+            throw new ReglaNegocioException("No puedes desactivar tu propia cuenta");
+        }
+        if (usuario.isActivo()
+                && esAdministrador(usuario)
+                && usuarioRepository.contarActivosPorRol(ROL_ADMINISTRADOR) <= 1) {
+            throw new ReglaNegocioException(
+                    "No se puede desactivar al ultimo administrador activo");
+        }
+        usuario.desactivar();
     }
 
     @Transactional
@@ -136,6 +164,14 @@ public class UsuarioService {
                 comunaCodigo,
                 rol);
         return usuarioRepository.save(usuario);
+    }
+
+    private boolean esAdministrador(Usuario usuario) {
+        return esAdministrador(usuario.getRol().getNombre());
+    }
+
+    private boolean esAdministrador(String nombreRol) {
+        return ROL_ADMINISTRADOR.equalsIgnoreCase(nombreRol);
     }
 
     private UsuarioResponse aResponse(Usuario usuario) {

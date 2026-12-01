@@ -31,62 +31,68 @@ import { useState } from "react";
    También devuelve setDatos y setErrores para los casos especiales
    (p. ej. borrar la comuna al cambiar de región, o marcar "correo ya registrado"). */
 export function useFormulario({ datosIniciales, validarCampo, validarTodo }) {
-    const [datos, setDatos] = useState(datosIniciales);
-    const [errores, setErrores] = useState({});
+  const [datos, setDatos] = useState(datosIniciales);
+  const [errores, setErrores] = useState({});
 
-    // Un solo manejador para todos los campos: la clave del dato es el atributo "name"
-    function manejarCambio(e) {
-        const { name, value } = e.target;
-        const nuevosDatos = { ...datos, [name]: value };
-        setDatos(nuevosDatos);
-        // Si el campo ya mostraba error, se revalida mientras el usuario corrige.
-        // Se pasan los datos completos por si la regla depende de otro campo
-        // (p. ej. "confirmar contraseña" compara con "contraseña").
-        if (errores[name]) {
-            setErrores(prev => ({ ...prev, [name]: validarCampo(name, value, nuevosDatos) }));
-        }
+  // Un solo manejador para todos los campos: la clave del dato es el atributo "name"
+  function manejarCambio(e) {
+    const { name, value } = e.target;
+    const nuevosDatos = { ...datos, [name]: value };
+    setDatos(nuevosDatos);
+    // Si el campo ya mostraba error, se revalida mientras el usuario corrige.
+    // Se pasan los datos completos por si la regla depende de otro campo
+    // (p. ej. "confirmar contraseña" compara con "contraseña").
+    if (errores[name]) {
+      setErrores((prev) => ({
+        ...prev,
+        [name]: validarCampo(name, value, nuevosDatos),
+      }));
     }
+  }
 
-    // Al salir de un campo se valida
-    function manejarBlur(e) {
-        const { name, value } = e.target;
-        setErrores(prev => ({ ...prev, [name]: validarCampo(name, value, datos) }));
-    }
+  // Al salir de un campo se valida
+  function manejarBlur(e) {
+    const { name, value } = e.target;
+    setErrores((prev) => ({
+      ...prev,
+      [name]: validarCampo(name, value, datos),
+    }));
+  }
 
-    /* Devuelve el manejador del submit. alExito(datos) se ejecuta solo si todo es válido.
+  /* Devuelve el manejador del submit. alExito(datos) se ejecuta solo si todo es válido.
        Uso: <form onSubmit={manejarEnvio(procesar)}> */
-    function manejarEnvio(alExito) {
-        return e => {
-            e.preventDefault();
+  function manejarEnvio(alExito) {
+    return (e) => {
+      e.preventDefault();
 
-            const nuevosErrores = validarTodo(datos);
-            setErrores(nuevosErrores);
+      const nuevosErrores = validarTodo(datos);
+      setErrores(nuevosErrores);
 
-            // El foco va al primer campo inválido (se busca por su atributo "name")
-            const primerCampoInvalido = Object.keys(nuevosErrores)[0];
-            if (primerCampoInvalido) {
-                e.currentTarget.elements[primerCampoInvalido].focus();
-                return;
-            }
+      // El foco va al primer campo inválido (se busca por su atributo "name")
+      const primerCampoInvalido = Object.keys(nuevosErrores)[0];
+      if (primerCampoInvalido) {
+        e.currentTarget.elements[primerCampoInvalido].focus();
+        return;
+      }
 
-            alExito(datos);
-        };
-    }
-
-    // Vuelve al estado inicial (datos vacíos y sin errores)
-    function reiniciar() {
-        setDatos(datosIniciales);
-        setErrores({});
-    }
-
-    return {
-        datos,
-        errores,
-        setDatos,
-        setErrores,
-        manejarCambio,
-        manejarBlur,
-        manejarEnvio,
-        reiniciar,
+      alExito(datos);
     };
+  }
+
+  // Vuelve al estado inicial (datos vacíos y sin errores)
+  function reiniciar() {
+    setDatos(datosIniciales);
+    setErrores({});
+  }
+
+  return {
+    datos,
+    errores,
+    setDatos,
+    setErrores,
+    manejarCambio,
+    manejarBlur,
+    manejarEnvio,
+    reiniciar,
+  };
 }

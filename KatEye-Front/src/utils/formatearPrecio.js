@@ -2,5 +2,5 @@
    anotaste en el README). Ahora es un módulo propio: quien la necesite,
    la importa, sin depender del orden de carga de scripts. */
 export function formatearPrecio(valor) {
-    return "$" + valor.toLocaleString("es-CL");
+  return "$" + valor.toLocaleString("es-CL");
 }

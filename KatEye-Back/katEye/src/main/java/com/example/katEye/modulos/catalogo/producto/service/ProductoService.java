@@ -19,7 +19,10 @@ import com.example.katEye.modulos.catalogo.productoimagen.repository.ProductoIma
 import com.example.katEye.shared.security.SecurityUtils;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,32 +50,25 @@ public class ProductoService {
 
     @Transactional(readOnly = true)
     public List<ProductoResponse> listar(Long categoriaId, BigDecimal precioMin, BigDecimal precioMax) {
-        return productoRepository.buscar(categoriaId, precioMin, precioMax).stream()
-                .map(this::aResponse)
-                .toList();
+        return aResponses(productoRepository.buscar(categoriaId, precioMin, precioMax));
     }
 
     @Transactional(readOnly = true)
     public ProductoResponse obtener(Long id) {
-        return aResponse(obtenerEntidad(id));
+        return aResponses(List.of(obtenerEntidad(id))).get(0);
     }
 
     @Transactional(readOnly = true)
     public List<ProductoResponse> relacionados(Long id) {
         Producto producto = obtenerEntidad(id);
-        return productoRepository
+        return aResponses(productoRepository
                 .findTop8ByCategoriaIdAndIdNotAndActivoTrueOrderByNombreAsc(
-                        producto.getCategoria().getId(), id)
-                .stream()
-                .map(this::aResponse)
-                .toList();
+                        producto.getCategoria().getId(), id));
     }
 
     @Transactional(readOnly = true)
     public List<ProductoResponse> stockCritico() {
-        return productoRepository.listarStockCritico().stream()
-                .map(this::aResponse)
-                .toList();
+        return aResponses(productoRepository.listarStockCritico());
     }
 
     @Transactional(readOnly = true)
@@ -97,7 +93,7 @@ public class ProductoService {
                 request.stockCritico(),
                 categoria,
                 request.activo() == null || request.activo());
-        return aResponse(productoRepository.save(producto));
+        return aResponses(List.of(productoRepository.save(producto))).get(0);
     }
 
     @Transactional
@@ -117,7 +113,7 @@ public class ProductoService {
                 categoria,
                 request.activo() == null || request.activo());
         sincronizarStock(producto, request.stock(), "Actualizacion de producto");
-        return aResponse(producto);
+        return aResponses(List.of(producto)).get(0);
     }
 
     @Transactional
@@ -129,7 +125,7 @@ public class ProductoService {
     public ProductoResponse actualizarStock(Long id, StockUpdateRequest request) {
         Producto producto = obtenerEntidad(id);
         sincronizarStock(producto, request.stock(), request.motivo());
-        return aResponse(producto);
+        return aResponses(List.of(producto)).get(0);
     }
 
     private void sincronizarStock(Producto producto, Integer nuevoStock, String motivo) {
@@ -178,18 +174,38 @@ public class ProductoService {
         return codigo.trim().toUpperCase();
     }
 
-    private ProductoResponse aResponse(Producto producto) {
+    private List<ProductoResponse> aResponses(List<Producto> productos) {
+        if (productos.isEmpty()) {
+            return List.of();
+        }
         Instant ahora = Instant.now();
-        BigDecimal precioOferta = ofertaRepository
-                .findFirstByProductoIdAndDesdeLessThanEqualAndHastaAfterOrderByDesdeDesc(
-                        producto.getId(), ahora, ahora)
-                .map(Oferta::getPrecioOferta)
-                .orElse(null);
+        List<Long> ids = productos.stream().map(Producto::getId).toList();
+
+        Map<Long, BigDecimal> ofertas = ofertaRepository.findVigentesPorProductos(ids, ahora).stream()
+                .collect(Collectors.toMap(
+                        oferta -> oferta.getProducto().getId(),
+                        Oferta::getPrecioOferta,
+                        (primera, segunda) -> primera,
+                        LinkedHashMap::new));
+
+        Map<Long, String> imagenes = productoImagenRepository
+                .findByProductoIdInOrderByProductoIdAscOrdenAsc(ids).stream()
+                .collect(Collectors.toMap(
+                        imagen -> imagen.getProducto().getId(),
+                        ProductoImagen::getUrl,
+                        (primera, segunda) -> primera,
+                        LinkedHashMap::new));
+
+        return productos.stream()
+                .map(producto -> aResponse(
+                        producto,
+                        ofertas.get(producto.getId()),
+                        imagenes.get(producto.getId())))
+                .toList();
+    }
+
+    private ProductoResponse aResponse(Producto producto, BigDecimal precioOferta, String imagenUrl) {
         BigDecimal precioFinal = precioOferta != null ? precioOferta : producto.getPrecio();
-        String imagenUrl = productoImagenRepository
-                .findFirstByProductoIdOrderByOrdenAsc(producto.getId())
-                .map(ProductoImagen::getUrl)
-                .orElse(null);
 
         return new ProductoResponse(
                 producto.getId(),

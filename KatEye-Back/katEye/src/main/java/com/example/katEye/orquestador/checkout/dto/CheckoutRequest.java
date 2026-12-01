@@ -1,4 +1,5 @@
 package com.example.katEye.orquestador.checkout.dto;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -6,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
+@Schema(description = "Datos para confirmar la compra")
 public record CheckoutRequest(
         Long carritoId,
         List<@Valid ItemCheckoutRequest> items,

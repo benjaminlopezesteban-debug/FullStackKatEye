@@ -40,8 +40,8 @@ log "Ejecutando gitleaks"
 gitleaks detect --source . --no-banner --redact
 
 log "Verificando historial importado"
-git log --oneline -- KatEye-Front | head -5
-git log --oneline -- KatEye-Back | head -5
+git log --oneline -5 -- KatEye-Front
+git log --oneline -5 -- KatEye-Back
 
 log "Verificando remotos"
 git remote -v

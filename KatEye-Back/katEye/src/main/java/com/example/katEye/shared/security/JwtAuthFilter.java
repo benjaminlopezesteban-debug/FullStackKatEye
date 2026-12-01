@@ -1,5 +1,7 @@
 package com.example.katEye.shared.security;
 
+import com.example.katEye.modulos.usuarios.usuario.entity.Usuario;
+import com.example.katEye.modulos.usuarios.usuario.repository.UsuarioRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -20,9 +22,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UsuarioRepository usuarioRepository;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, UsuarioRepository usuarioRepository) {
         this.jwtService = jwtService;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
@@ -36,12 +40,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtService.parsear(header.substring(7));
                 Long usuarioId = Long.valueOf(claims.getSubject());
-                String rol = claims.get("rol", String.class);
+                Usuario usuario = usuarioRepository.findByIdConRol(usuarioId).orElse(null);
 
-                var autoridades = List.of(new SimpleGrantedAuthority("ROLE_" + rol));
-                var autenticacion = new UsernamePasswordAuthenticationToken(usuarioId, null, autoridades);
-                autenticacion.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(autenticacion);
+                if (usuario == null || !usuario.isActivo()) {
+                    SecurityContextHolder.clearContext();
+                } else {
+                    String rol = usuario.getRol().getNombre().toUpperCase();
+                    var autoridades = List.of(new SimpleGrantedAuthority("ROLE_" + rol));
+                    var autenticacion = new UsernamePasswordAuthenticationToken(
+                            usuarioId, null, autoridades);
+                    autenticacion.setDetails(
+                            new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(autenticacion);
+                }
             } catch (JwtException | IllegalArgumentException ex) {
                 SecurityContextHolder.clearContext();
             }

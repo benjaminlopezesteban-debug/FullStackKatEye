@@ -12,12 +12,17 @@ Cada fase produce además `docs/memoria/mm_devFaseX.md`, la memoria del desarrol
 | F3 | [F3-catalogo.md](F3-catalogo.md) | `../memoria/mm_devFase3.md` | G3 | Cerrada (commit pendiente) |
 | F4 | [F4-sesion.md](F4-sesion.md) | `../memoria/mm_devFase4.md` | G4 | Cerrada (commit pendiente) |
 | F5 | [F5-checkout.md](F5-checkout.md) | `../memoria/mm_devFase5.md` | G5 | Cerrada (commit pendiente) |
-| F6 | [F6-release.md](F6-release.md) | `../memoria/mm_devFase6.md` | G6 | Planificada |
+| F6 | [F6-release.md](F6-release.md) | `../memoria/mm_devFase6.md` | G6 | Cerrada (commit pendiente) |
+| F7 | [F7-base-paneles.md](F7-base-paneles.md) | `../memoria/mm_devFase7.md` | G7 | Cerrada (commit pendiente) |
+| F8 | [F8-panel-vendedor.md](F8-panel-vendedor.md) | `../memoria/mm_devFase8.md` | G8 | Cerrada (commit pendiente) |
+| F9 | [F9-panel-admin-productos.md](F9-panel-admin-productos.md) | `../memoria/mm_devFase9.md` | G9 | Cerrada (commit pendiente) |
+| F10 | [F10-panel-admin-pagos-usuarios.md](F10-panel-admin-pagos-usuarios.md) | `../memoria/mm_devFase10.md` | G10 | Cerrada (commit pendiente) |
 
 ## Scripts transversales y correcciones
 
 - **`scripts/gate-lint.sh`** es transversal: no pertenece a una fase nueva. Se ejecuta al inicio de `gate-1.sh` y en el hook `pre-push`; ESLint + Prettier en `KatEye-Front` y el linter del backend deben terminar con exit 0.
-- **`Makefile`** expone `gate-0`…`gate-6`, `gate-lint`, `gate-all`, `sync`, `up`, `down` y `test`.
+- **`Makefile`** expone `gate-0`…`gate-10`, `gate-lint`, `gate-all`, `sync`, `up`, `down` y `test`. El bucle de `gate-all` cubre G0–G10.
+- **F7, F8, F9 y F10 están cerradas (commit pendiente).** La implementación de paneles y roles queda completa; siguen los Anexos 2 y 4 de la evaluación.
 - **`scripts/install-hooks.sh`** instala `.git/hooks/pre-push` con `gate-lint` y el gate de la fase actual.
 - Las correcciones de auditoría **B1–B8** se distribuyen en F0, F1, F2, F3, F5 y F6; no crean fases ni gates nuevos. El detalle está en `../../planificacion_desarrollo.md`.
 
