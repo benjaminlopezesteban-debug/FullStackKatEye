@@ -22,3 +22,19 @@ coverage/
 
 # Estado local de los gates
 .gates/
+
+# Documentación interna y tooling de desarrollo
+docs/*
+!docs/manual-usuario.md
+informe-evaluacion-planificacion.md
+planificacion_desarrollo.md
+KatEye-Back/data-model.md
+KatEye-Back/docs/proyecto/
+KatEye-Front/README.md
+KatEye-DB/README.md
+scripts/
+KatEye-Front/eslint.config.js
+KatEye-Front/.prettierignore
+
+# Bloqueos temporales de editores
+**/.~lock.*#

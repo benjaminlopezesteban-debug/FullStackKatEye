@@ -56,6 +56,7 @@ Este manual explica cómo usar la tienda, desde el arranque del entorno hasta la
 |---|---|
 | Visitante | Navegar el catálogo, leer el blog, armar un carrito, comprar como invitado y enviar mensajes de contacto. |
 | Cliente registrado | Todo lo anterior, además de iniciar sesión y consultar su perfil y sus pedidos. |
+| Vendedor | Acceder a `/vendedor`, consultar y filtrar pedidos; no puede gestionar usuarios, roles ni pagos. |
 | Administrador | Gestionar catálogo, contenido y mensajes de contacto a través de la API con un token con rol `ADMINISTRADOR`. |
 
 ## 3. Navegación por la tienda
